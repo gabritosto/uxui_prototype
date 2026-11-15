@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vaso — Colore, testo e componenti (Lezioni 9–10)</title>
+<title>Vaso — Colore, testo, componenti e la prova (Lezioni 9–11)</title>
 <!--
   =====================================================================
   VASO — prototipo per mostrare la teoria delle Lezioni 9 e 10
@@ -58,8 +58,29 @@
     I  Mostra istanze        etichetta su card, bottoni e barre: rombo +
                              «Istanza · ...» con contorno continuo, oppure
                              «Elemento staccato» con contorno tratteggiato.
+
+  Vista di Lezione 11 (V5 di lezioni/11_regole-prova-ai/case-study.md).
+  Due schermate affiancate della «Scheda della pianta – Basilico»:
+    7. Rigenerata dal sistema  a sinistra «In Figma» (istanze, come la
+                          vista 5, più «Elimina pianta» in fondo, testo
+                          in colore/errore come nel file Figma); a destra «Rigenerata dall'AI», scritta
+                          per l'esempio, da rifare dal docente in AI
+                          Studio. Le quattro differenze di V5:
+                          1 nome bianco sopra la foto (no)
+                          2 «Elimina pianta» pieno in colore/errore
+                            (sì, ma male)
+                          3 «Diario» in testo/titolo (sì, chiaro)
+                          4 blocco «Consigli di cura» in più (è del
+                            progetto)
+                          Per far stare intere le due schermate, qui il
+                          nome latino non c'è e le foto del Diario sono
+                          più piccole (in tutte e due).
+  Interruttori (valgono solo sulla vista 7):
+    D  Segna le differenze   numeri 1-4 su tutte e due le schermate
+    S  Mostra il sistema     sotto i telefoni, le righe di
+                             sistema-vaso.md che riguardano quei punti
     R  Ricomincia (vista 1, tutto spento)
-  Tasti: da 1 a 6 le viste; C T B F; K I; R.
+  Tasti: da 1 a 7 le viste; C T B F; K I; D S; R.
   Un solo file, nessuna risorsa esterna: funziona offline.
   =====================================================================
 -->
@@ -275,6 +296,40 @@ h1 .cb{font-size:11px}
 .dim .val{font-family:var(--mono);font-size:13px;color:var(--muted);margin-left:6px}
 .dim .use{font-size:14px;margin:2px 0 0}
 
+/* ===== LEZIONE 11: vista 7, la prova (V5) ===== */
+.phones.v7{flex-direction:column;align-items:flex-start}
+.duo-row{display:flex;gap:20px;align-items:flex-start}
+.phone.duo.v7p{height:800px}
+@media (max-width:900px){.phones.v7{align-items:center}.duo-row{flex-direction:column;align-items:center;gap:24px;width:100%}}
+.st-v7 .top{padding:2px var(--spazio-m) 8px}
+.st-v7 .body{padding:0 var(--spazio-m) var(--spazio-m)}
+.st-v7 .hero-img{position:relative}
+.st-v7 .photos{grid-template-columns:repeat(4,1fr)}
+.st-v7 .photos>div{aspect-ratio:auto;height:44px}
+.st-v7 .latin{display:none}
+.st-v7 .last{margin-top:var(--spazio-s)}
+.st-v7 .ai-name{position:absolute;left:var(--spazio-m);bottom:12px;margin:0;color:#FFFFFF}
+.st-v7 .hero-img.ai{height:112px}
+.del-link{display:inline-block;margin-top:var(--spazio-l);border:0;background:transparent;padding:4px 0;color:var(--colore-errore)}
+.c-btn.danger{background:var(--colore-errore);border-color:var(--colore-errore);color:var(--colore-superficie)}
+.tips{background:var(--colore-superficie);border-radius:var(--raggio-card);padding:var(--spazio-m);margin-top:var(--spazio-l)}
+.tips h2{margin:0 0 var(--spazio-s)}
+.tips p{margin:0}
+/* interruttore D: il numero della differenza (numero, non solo colore) */
+.dif{position:relative}
+.show-d .dif{outline:3px solid #C2410C;outline-offset:3px;border-radius:6px}
+.show-d .dif::after{content:attr(data-d);position:absolute;top:-12px;right:-8px;z-index:4;width:26px;height:26px;border-radius:50%;background:#C2410C;color:#FFFFFF;font:700 15px/26px var(--plain);text-align:center;box-shadow:0 0 0 2px #FFFFFF}
+.show-d .side::after{right:-36px;top:50%;margin-top:-13px}
+.show-d .ai-name.dif::after{top:-14px;right:-30px}
+/* interruttore S: le righe del sistema esportato */
+.sys{margin-top:22px;width:100%;max-width:700px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 20px}
+.sys h3{margin:0 0 8px;font-size:18px}
+.sys .row{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:8px 0;border-top:1px solid #E5EAEC;align-items:start}
+.sys .n{width:26px;height:26px;border-radius:50%;background:#C2410C;color:#fff;font:700 15px/26px var(--plain);text-align:center}
+.sys code{font-family:var(--mono);font-size:14px;background:#F1F4F5;border-radius:6px;padding:2px 6px;display:inline-block}
+.sys .none{color:var(--muted);font-style:italic}
+.sys .foot{font-size:14px;color:var(--muted);margin:10px 0 0}
+
 /* tocco: il cerchio che si vede sul proiettore */
 .ripple{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid var(--water);pointer-events:none;z-index:50;animation:rip .45s ease-out forwards}
 @keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(1.3);opacity:0}}
@@ -341,12 +396,22 @@ kbd{font:inherit;font-size:12px;opacity:.6;margin-right:6px}
       <p class="hint" id="swHint10" hidden>K e I valgono sulle viste 4 e 5. Qui ci sono i componenti principali: si cambiano solo qui, e le istanze li seguono.</p>
     </section>
 
+    <section>
+      <h2>Lezione 11 · La prova</h2>
+      <div class="seg" id="views11"></div>
+    </section>
+
+    <section>
+      <h2>Interruttori (vista 7)</h2>
+      <div class="switches" id="switches11"></div>
+    </section>
+
     <section aria-live="polite">
       <div class="card" id="card"></div>
     </section>
 
     <button class="reset" id="reset">Ricomincia (vista 1, interruttori spenti)</button>
-    <p class="hint">Tasti: da 1 a 6 cambiano vista; C contrasti, T tipi di testo, B bianco e nero, F foto chiara (viste 1 e 2); K cambia il principale, I mostra istanze (viste 4 e 5); R ricomincia.</p>
+    <p class="hint">Tasti: da 1 a 7 cambiano vista; C contrasti, T tipi di testo, B bianco e nero, F foto chiara (viste 1 e 2); K cambia il principale, I mostra istanze (viste 4 e 5); D segna le differenze, S mostra il sistema (vista 7); R ricomincia.</p>
   </div>
 </main>
 
@@ -457,15 +522,19 @@ const SWITCHES={c:'Mostra i contrasti',t:'Conta i tipi di testo',b:'Bianco e ner
 /* Lezione 10 */
 const VIEWS10={4:'Elementi staccati',5:'Con i componenti',6:'I componenti'};
 const SWITCHES10={k:'Cambia il principale',i:'Mostra istanze'};
-const ALLSW={...SWITCHES,...SWITCHES10};
+/* Lezione 11 */
+const VIEWS11={7:'Rigenerata dal sistema'};
+const SWITCHES11={d:'Segna le differenze',s:'Mostra il sistema'};
+const ALLSW={...SWITCHES,...SWITCHES10,...SWITCHES11};
 /* su quali viste vale un interruttore */
-const swOn=(k,v)=>k in SWITCHES?(v===1||v===2):(v===4||v===5);
+const swOn=(k,v)=>k in SWITCHES?(v===1||v===2):k in SWITCHES10?(v===4||v===5):v===7;
 /* le tre card di Lezione 10 (V3: «Le 3 card delle piante») */
 const PLANTS10=PLANTS.slice(0,3);
 const TABS=[['leaf','Piante'],['bell','Promemoria'],['book','Impara'],['user','Profilo']];
 const HEAD={
   9:['Vaso: la stessa schermata, prima a occhio e poi con i token','Partite dalla vista 1 e accendete gli interruttori uno alla volta. Poi passate alla vista 2 con gli stessi interruttori accesi, e chiudete con il foglio dei token.'],
-  10:['Vaso: gli stessi pezzi, prima copiati a mano e poi collegati','Partite dalla vista 4: chiedete alla classe le tre differenze, poi accendete K e I. Passate alla vista 5 con gli stessi interruttori accesi, e chiudete con la pagina dei componenti.']
+  10:['Vaso: gli stessi pezzi, prima copiati a mano e poi collegati','Partite dalla vista 4: chiedete alla classe le tre differenze, poi accendete K e I. Passate alla vista 5 con gli stessi interruttori accesi, e chiudete con la pagina dei componenti.'],
+  11:['Vaso: la stessa schermata, in Figma e rifatta dall\'AI dal solo testo','Vista 7 con gli interruttori spenti: lasciate cercare le differenze alla classe. Poi accendete D per numerarle e S per vedere cosa diceva il sistema esportato su ognuna.']
 };
 
 /* testi del pannello: cosa guardare, cosa dire, domanda */
@@ -545,10 +614,33 @@ const NOTES={
     ask:'Il campo in errore si capisce anche in bianco e nero? Da cosa?'}
 };
 
+/* ---------- Lezione 11 ---------- */
+Object.assign(NOTES,{
+  v7:{tag:'Lezione 11 · vista 7',title:'Rigenerata dal sistema: dove è diversa da Figma?',
+    look:['A sinistra la «Scheda della pianta – Basilico» com\'è in Figma, fatta di istanze.','A destra la stessa schermata rifatta dall\'AI in una chat nuova, solo dal sistema esportato e dall\'elenco di cosa c\'è dentro. Non ha mai visto il progetto.','Colori, spazi, angoli e bottoni vengono dai token: si somigliano molto. Le differenze sono quattro.','È scritta per l\'esempio: il docente la rifà in AI Studio e mette qui le differenze vere.'],
+    say:'L\'AI ha letto solo il nostro testo. Ogni punto in cui sbaglia è un punto che il sistema non diceva, o diceva male. Prima di correggere la schermata ci chiediamo quale frase mancava.',
+    ask:'Questa schermata l\'AI l\'ha fatta solo dal testo. Dove è diversa da Figma?'},
+  d7:{tag:'Lezione 11 · vista 7 · D',title:'Segna le differenze: quattro, ognuna con la sua risposta',
+    look:['1 · Il nome «Basilico» è bianco sopra la foto; in Figma è sotto. Il sistema lo diceva? No: si scrive una frase nuova.','2 · «Elimina pianta» è un bottone pieno rosso; in Figma è un testo rosso da toccare. Sì, ma male: «colore/errore: messaggi di errore» è stato letto come «pericolo». Si riscrive.','3 · «Diario» è grande quanto il nome; in Figma è testo/sottotitolo. Sì, chiaro: l\'AI non l\'ha seguito. La regola resta, si controlla nella v1.','4 · «Consigli di cura» in Figma non c\'è. È del progetto: va nel brief, voce «Schermate».'],
+    say:'Le quattro risposte della tabella della prova portano a quattro azioni diverse: frase nuova, frase riscritta, controllo nella v1, brief. Si corregge la pagina Regole, non la schermata.',
+    ask:'Quale di queste differenze è colpa dell\'AI, e quale nostra?'},
+  s7:{tag:'Lezione 11 · vista 7 · S',title:'Mostra il sistema: cosa c\'era scritto',
+    look:['Sotto i telefoni, per ogni differenza, la riga del sistema esportato (sistema-vaso.md) che ne parla.','Per la 1 e la 4 non c\'è nessuna riga. Per la 2 c\'è, ma si capisce in due modi. Per la 3 c\'è, ed è chiara.','Le righe sono copiate dal frame «Sistema esportato» della pagina «Regole».'],
+    say:'Il sistema dice come appaiono le cose, il brief quali cose ci sono. La 4 non si chiude con una regola: si chiude dicendo nel brief cosa c\'è nella scheda, e niente altro.',
+    ask:'Come riscrivereste la riga della 2, perché nessuno la possa leggere come «pericolo»?'}
+});
+/* le righe del sistema esportato che riguardano le quattro differenze (sistema-vaso.md) */
+const SYS=[
+  ['1','Nome «Basilico» sopra la foto',null,'Nessuna riga dice dove sta il nome della pianta, né che sopra una foto non va testo. → no'],
+  ['2','«Elimina pianta» pieno e rosso','colore/errore = #B3261E · messaggi di errore, sempre con il testo','C\'era, ma «errore» si legge anche come «pericolo». → sì, ma male'],
+  ['3','«Diario» grande come il nome','Titoli di sezione, come «Diario», in testo/sottotitolo.','C\'era ed era chiara: l\'AI non l\'ha seguita. → sì, chiaro'],
+  ['4','«Consigli di cura» in più',null,'Nessuna riga, e non deve esserci: quali blocchi ci sono lo dice il brief. → è del progetto']
+];
+
 /* ---------- stato ---------- */
-const S={view:1,c:false,t:false,b:false,f:false,k:false,i:false,focus:null,toast:null,toastAt:''};
+const S={view:1,c:false,t:false,b:false,f:false,k:false,i:false,d:false,s:false,focus:null,toast:null,toastAt:''};
 let toastTimer;
-function reset(){S.view=1;S.c=S.t=S.b=S.f=S.k=S.i=false;S.focus=null;S.toast=null;S.toastAt='';clearTimeout(toastTimer);render()}
+function reset(){S.view=1;S.c=S.t=S.b=S.f=S.k=S.i=S.d=S.s=false;S.focus=null;S.toast=null;S.toastAt='';clearTimeout(toastTimer);render()}
 
 /* ---------- pezzi comuni ---------- */
 function status(){return `<div class="status"><span>9:41</span><span>●●● 82%</span></div>`}
@@ -693,6 +785,37 @@ function device10(id,cap,h){
   return `<div class="device"><p class="cap">${cap}</p><div class="phone duo"><div class="screen st-c st-v${S.view}${S.i?' show-i':''}" data-screen="${id}"${k}>${h}</div></div></div>`;
 }
 
+/* ---------- vista 7: la prova (V5) ----------
+   ai=false: la scheda com'è in Figma; ai=true: rigenerata dall'AI (scritta per l'esempio) */
+const dif=(n,on)=>on?` dif" data-d="${n}`:'';
+function scheda11(ai){
+  return status()+`
+  <div class="top"><button class="icon-btn" aria-label="Indietro, a Le mie piante" data-a="nav">${I.back}</button></div>
+  <div class="body">
+    ${ai?`<div class="hero-img ai">${basil()}<h1 class="ai-name testo-titolo${dif(1,1)}">Basilico</h1></div>`
+        :`<div class="hero-img">${basil()}</div><h1 class="testo-titolo c-testo${dif(1,1)}" style="margin:0">Basilico</h1>`}
+    <p class="latin testo-nota c-secondario">Ocimum basilicum</p>
+    <p class="last testo-corpo c-testo">Ultima annaffiatura: lunedì 12 ottobre</p>
+    <span class="thirst testo-corpo c-acqua">${I.drop}<span>Ha sete oggi</span></span>
+    ${btn('Segna annaffiatura','inst',{cls:'gap-l'})+btn('Aggiungi una foto','inst',{sec:true,cls:'gap-s'})}
+    <div class="diary" style="margin-top:var(--spazio-l)">
+      <div class="diary-h"><h2 class="${ai?'testo-titolo':'testo-sottotitolo'} c-testo side${dif(3,1)}">Diario</h2><span class="testo-nota c-secondario">4 foto</span></div>
+      <div class="photos">${[0,0,0,0].map(k=>`<div>${mini(k)}</div>`).join('')}</div>
+    </div>
+    ${ai?`<div class="tips${dif(4,1)}"><h2 class="testo-sottotitolo c-testo">Consigli di cura</h2><p class="testo-corpo c-testo">Tanto sole, terra appena umida.</p></div>`:''}
+    ${ai?btn('Elimina pianta','inst',{cls:'gap-l danger'+dif(2,1)})
+        :`<button class="del-link testo-corpo${dif(2,1)}" data-a="nav">Elimina pianta</button>`}
+  </div>`+bar('inst',0,false);
+}
+function device11(id,cap,h){
+  if(S.toast&&S.toastAt===id)h+=`<div class="toast" role="status">${S.toast}</div>`;
+  return `<div class="device"><p class="cap">${cap}</p><div class="phone duo v7p"><div class="screen st-c st-v7${S.d?' show-d':''}" data-screen="${id}">${h}</div></div></div>`;
+}
+function sysRows(){
+  return `<div class="sys"><h3>Il sistema esportato lo diceva?</h3>${SYS.map(([n,what,line,ans])=>`<div class="row"><span class="n">${n}</span><div><strong>${what}</strong><br>${line?`<code>${line}</code>`:'<span class="none">nessuna riga</span>'}<br>${ans}</div></div>`).join('')}
+    <p class="foot">Righe copiate da sistema-vaso.md (Lezione 11). Scritto per l'esempio: rifatta la prova in AI Studio, si cambiano con le differenze vere.</p></div>`;
+}
+
 /* ---------- vista 6: la pagina «Componenti» ---------- */
 function sheetComp(){
   const v=(name,html)=>`<div class="var"><span class="var-n">${name}</span>${html}</div>`;
@@ -739,8 +862,12 @@ function applyContrast(root){
 function render(){
   const ph=document.getElementById('phones');
   ph.classList.toggle('tall',S.view===3||S.view===6);
-  ph.classList.toggle('duo',S.view===4||S.view===5);
+  ph.classList.toggle('duo',S.view===4||S.view===5||S.view===7);
+  ph.classList.toggle('v7',S.view===7);
   if(S.view===3){ph.innerHTML=sheet()}
+  else if(S.view===7){
+    ph.innerHTML=`<div class="duo-row">${device11('figma','In Figma',scheda11(false))+device11('ai','Rigenerata dall\'AI (scritta per l\'esempio)',scheda11(true))}</div>`+(S.s?sysRows():'');
+  }
   else if(S.view===6){ph.innerHTML=sheetComp()}
   else if(S.view===4||S.view===5){
     const m=S.view===4?'det':'inst';
@@ -756,15 +883,17 @@ function render(){
 }
 
 function renderPanel(){
-  const les=S.view<=3?9:10;
+  const les=S.view<=3?9:S.view<=6?10:11;
   document.getElementById('title').textContent=HEAD[les][0];
   document.getElementById('lead').textContent=HEAD[les][1];
   const segs=V=>Object.entries(V).map(([k,x])=>`<button aria-pressed="${S.view==k}" data-view="${k}"><kbd>${k}</kbd>${x}</button>`).join('');
   document.getElementById('views').innerHTML=segs(VIEWS);
   document.getElementById('views10').innerHTML=segs(VIEWS10);
+  document.getElementById('views11').innerHTML=segs(VIEWS11);
   const sws=SW=>Object.entries(SW).map(([k,x])=>`<button class="switch" role="switch" aria-checked="${S[k]}" data-sw="${k}" ${swOn(k,S.view)?'':'disabled'}><span class="knob" aria-hidden="true"></span><span><kbd>${k.toUpperCase()}</kbd>${x}</span></button>`).join('');
   document.getElementById('switches').innerHTML=sws(SWITCHES);
   document.getElementById('switches10').innerHTML=sws(SWITCHES10);
+  document.getElementById('switches11').innerHTML=sws(SWITCHES11);
   document.getElementById('swHint').hidden=S.view!==3;
   document.getElementById('swHint10').hidden=S.view!==6;
   /* il testo segue l'ultimo interruttore acceso che vale su questa vista */
@@ -802,7 +931,7 @@ document.querySelector('.panel').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
-  if(/^[1-6]$/.test(k))setView(Number(k));
+  if(/^[1-7]$/.test(k))setView(Number(k));
   else if(k in ALLSW)toggle(k);
   else if(k==='r')reset();
 });
