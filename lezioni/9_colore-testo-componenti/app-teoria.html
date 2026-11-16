@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vaso — Colore, testo, componenti e la prova (Lezioni 9–11)</title>
+<title>Vaso — Colore, testo, componenti, la prova e le parole vere (Lezioni 9–12)</title>
 <!--
   =====================================================================
   VASO — prototipo per mostrare la teoria delle Lezioni 9 e 10
@@ -79,8 +79,33 @@
     D  Segna le differenze   numeri 1-4 su tutte e due le schermate
     S  Mostra il sistema     sotto i telefoni, le righe di
                              sistema-vaso.md che riguardano quei punti
-    R  Ricomincia (vista 1, tutto spento)
-  Tasti: da 1 a 7 le viste; C T B F; K I; D S; R.
+  Viste di Lezione 12 (V6, V7, V8 di lezioni/12_v1-parole-vere/case-study.md).
+    8. Parole vere      due telefoni: a sinistra «Nella v1» (scritta per
+                          l'esempio), a destra «Con i testi veri». Sopra si
+                          sceglie la schermata: «Aggiungi una pianta»,
+                          «Promemoria», «Profilo», «Scheda della pianta –
+                          annaffiata» (la chiave: «Prossima fra 3 giorni»
+                          diventa «Prossima annaffiatura fra 3 giorni», riga 27).
+    9. Prova il flusso  un telefono, la copia di lavoro di Vaso: tutto si
+                          tocca e lo stato resta (non si ricarica). Le mie
+                          piante (3 card) → Basilico → «Segna annaffiatura» →
+                          «Annaffiatura segnata», bottone disattivato e
+                          «Prossima annaffiatura fra 3 giorni». Barra con le
+                          quattro voci, tutte con testi veri. Nelle viste 8 e
+                          9 il nome latino non c'è, come nella vista 7.
+  Interruttori: P vale solo sulla vista 8; V, E, A solo sulla vista 9.
+    P  Segna i segnaposti    numeri e contorno sui testi da cambiare a sinistra
+    V  Stato vuoto           «Ancora nessuna pianta»; sulla scheda il diario vuoto
+    E  Stato di errore       «Non siamo riusciti a caricare le piante» + «Riprova»;
+                             sulla scheda, dopo «Segna annaffiatura», «Non siamo
+                             riusciti a salvare l'annaffiatura» + «Riprova»
+    A  Chiudi il vicolo cieco  spento (di partenza): con V acceso «Aggiungi una
+                             pianta» non apre niente (V8). Acceso: apre la
+                             schermata «Aggiungi una pianta» (riga 30)
+    R  Ricomincia (vista 1, tutto spento). Sulla vista 9 invece riporta solo il
+       telefono all'inizio (Basilico con sete, V ed E spenti, A com'è) e resta
+       sulla vista 9: prepara il test, non corregge il design.
+  Tasti: da 1 a 9 le viste; C T B F; K I; D S; P; V E A; R.
   Un solo file, nessuna risorsa esterna: funziona offline.
   =====================================================================
 -->
@@ -317,8 +342,8 @@ h1 .cb{font-size:11px}
 .tips p{margin:0}
 /* interruttore D: il numero della differenza (numero, non solo colore) */
 .dif{position:relative}
-.show-d .dif{outline:3px solid #C2410C;outline-offset:3px;border-radius:6px}
-.show-d .dif::after{content:attr(data-d);position:absolute;top:-12px;right:-8px;z-index:4;width:26px;height:26px;border-radius:50%;background:#C2410C;color:#FFFFFF;font:700 15px/26px var(--plain);text-align:center;box-shadow:0 0 0 2px #FFFFFF}
+.show-d .dif,.show-p .dif{outline:3px solid #C2410C;outline-offset:3px;border-radius:6px}
+.show-d .dif::after,.show-p .dif::after{content:attr(data-d);position:absolute;top:-12px;right:-8px;z-index:4;width:26px;height:26px;border-radius:50%;background:#C2410C;color:#FFFFFF;font:700 15px/26px var(--plain);text-align:center;box-shadow:0 0 0 2px #FFFFFF}
 .show-d .side::after{right:-36px;top:50%;margin-top:-13px}
 .show-d .ai-name.dif::after{top:-14px;right:-30px}
 /* interruttore S: le righe del sistema esportato */
@@ -329,6 +354,31 @@ h1 .cb{font-size:11px}
 .sys code{font-family:var(--mono);font-size:14px;background:#F1F4F5;border-radius:6px;padding:2px 6px;display:inline-block}
 .sys .none{color:var(--muted);font-style:italic}
 .sys .foot{font-size:14px;color:var(--muted);margin:10px 0 0}
+
+/* ===== LEZIONE 12: viste 8 e 9, parole vere e stati (V6, V7, V8) ===== */
+.phones.v8{flex-direction:column;align-items:flex-start}
+@media (max-width:900px){.phones.v8{align-items:center}}
+.seg.s8{margin-bottom:16px}
+.st-v8 .top,.st-v9 .top{padding:2px var(--spazio-m) 8px}
+.st-v8 .body,.st-v9 .body{padding:0 var(--spazio-m) var(--spazio-m)}
+.c-primario{color:var(--colore-primario)}
+.c-errore{color:var(--colore-errore)}
+.scr-h{margin:0 0 var(--spazio-l)}
+/* interruttore P: il numero accanto al testo da cambiare (numero, non solo colore) */
+.show-p .side::after{right:-36px;top:50%;margin-top:-13px}
+.rem{display:flex;flex-direction:column;gap:var(--spazio-s);padding:var(--spazio-m);margin-bottom:var(--spazio-s);border-radius:var(--raggio-card);background:var(--colore-superficie);box-shadow:0 6px 14px -10px rgba(22,32,42,.45)}
+.who{display:flex;align-items:center;gap:var(--spazio-m)}
+.avatar{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;background:#E3EFE6;color:var(--colore-primario)}
+.avatar svg{width:32px;height:32px}
+.ok-line,.err-box{display:flex;align-items:flex-start;gap:var(--spazio-s)}
+.ok-line svg,.err-box svg{width:20px;height:20px;flex:none;margin-top:1px}
+.ok-line{margin-top:var(--spazio-l)}
+.err-box.after{margin-top:var(--spazio-s)}
+.next{margin:var(--spazio-s) 0 0}
+.empty{padding-top:var(--spazio-l)}
+.empty h2{margin:0}
+.diary .empty-d{margin:0}
+.fld input.box{font:inherit;width:100%;color:var(--colore-testo)}
 
 /* tocco: il cerchio che si vede sul proiettore */
 .ripple{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid var(--water);pointer-events:none;z-index:50;animation:rip .45s ease-out forwards}
@@ -406,12 +456,22 @@ kbd{font:inherit;font-size:12px;opacity:.6;margin-right:6px}
       <div class="switches" id="switches11"></div>
     </section>
 
+    <section>
+      <h2>Lezione 12 · Parole e stati</h2>
+      <div class="seg" id="views12"></div>
+    </section>
+
+    <section>
+      <h2>Interruttori (P sulla vista 8; V, E, A sulla vista 9)</h2>
+      <div class="switches" id="switches12"></div>
+    </section>
+
     <section aria-live="polite">
       <div class="card" id="card"></div>
     </section>
 
     <button class="reset" id="reset">Ricomincia (vista 1, interruttori spenti)</button>
-    <p class="hint">Tasti: da 1 a 7 cambiano vista; C contrasti, T tipi di testo, B bianco e nero, F foto chiara (viste 1 e 2); K cambia il principale, I mostra istanze (viste 4 e 5); D segna le differenze, S mostra il sistema (vista 7); R ricomincia.</p>
+    <p class="hint">Tasti: da 1 a 9 cambiano vista; C contrasti, T tipi di testo, B bianco e nero, F foto chiara (viste 1 e 2); K cambia il principale, I mostra istanze (viste 4 e 5); D segna le differenze, S mostra il sistema (vista 7); P segna i segnaposti (vista 8); V stato vuoto, E stato di errore, A chiudi il vicolo cieco (vista 9); R ricomincia (sulla vista 9 riporta solo il telefono all'inizio).</p>
   </div>
 </main>
 
@@ -474,6 +534,8 @@ const I={
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>',
   alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>',
+  /* Lezione 12: la conferma «Annaffiatura segnata» */
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',
   /* il rombo dell'istanza e i quattro rombi del componente principale, come in Figma */
   inst:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 1l5 5-5 5-5-5z"/></svg>',
   main:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l4 4-4 4-4-4zM6 8l4 4-4 4-4-4zM18 8l4 4-4 4-4-4zM12 14l4 4-4 4-4-4z"/></svg>'
@@ -525,16 +587,20 @@ const SWITCHES10={k:'Cambia il principale',i:'Mostra istanze'};
 /* Lezione 11 */
 const VIEWS11={7:'Rigenerata dal sistema'};
 const SWITCHES11={d:'Segna le differenze',s:'Mostra il sistema'};
-const ALLSW={...SWITCHES,...SWITCHES10,...SWITCHES11};
+/* Lezione 12 */
+const VIEWS12={8:'Parole vere',9:'Prova il flusso'};
+const SWITCHES12={p:'Segna i segnaposti',v:'Stato vuoto',e:'Stato di errore',a:'Chiudi il vicolo cieco'};
+const ALLSW={...SWITCHES,...SWITCHES10,...SWITCHES11,...SWITCHES12};
 /* su quali viste vale un interruttore */
-const swOn=(k,v)=>k in SWITCHES?(v===1||v===2):k in SWITCHES10?(v===4||v===5):v===7;
+const swOn=(k,v)=>k in SWITCHES?(v===1||v===2):k in SWITCHES10?(v===4||v===5):k in SWITCHES11?v===7:k==='p'?v===8:v===9;
 /* le tre card di Lezione 10 (V3: «Le 3 card delle piante») */
 const PLANTS10=PLANTS.slice(0,3);
 const TABS=[['leaf','Piante'],['bell','Promemoria'],['book','Impara'],['user','Profilo']];
 const HEAD={
   9:['Vaso: la stessa schermata, prima a occhio e poi con i token','Partite dalla vista 1 e accendete gli interruttori uno alla volta. Poi passate alla vista 2 con gli stessi interruttori accesi, e chiudete con il foglio dei token.'],
   10:['Vaso: gli stessi pezzi, prima copiati a mano e poi collegati','Partite dalla vista 4: chiedete alla classe le tre differenze, poi accendete K e I. Passate alla vista 5 con gli stessi interruttori accesi, e chiudete con la pagina dei componenti.'],
-  11:['Vaso: la stessa schermata, in Figma e rifatta dall\'AI dal solo testo','Vista 7 con gli interruttori spenti: lasciate cercare le differenze alla classe. Poi accendete D per numerarle e S per vedere cosa diceva il sistema esportato su ognuna.']
+  11:['Vaso: la stessa schermata, in Figma e rifatta dall\'AI dal solo testo','Vista 7 con gli interruttori spenti: lasciate cercare le differenze alla classe. Poi accendete D per numerarle e S per vedere cosa diceva il sistema esportato su ognuna.'],
+  12:['Vaso: le parole vere, gli stati e il vicolo cieco','Vista 8: scegliete una schermata, chiedete alla classe quali testi sono finti, poi accendete P. Vista 9: percorrete il flusso tre volte di seguito senza ricaricare; prima di ogni prova R riporta il telefono all\'inizio.']
 };
 
 /* testi del pannello: cosa guardare, cosa dire, domanda */
@@ -637,10 +703,70 @@ const SYS=[
   ['4','«Consigli di cura» in più',null,'Nessuna riga, e non deve esserci: quali blocchi ci sono lo dice il brief. → è del progetto']
 ];
 
+/* ---------- Lezione 12 ----------
+   Chiavi: 'p8-<schermata>' per P (dipende dalla schermata scelta sopra i
+   telefoni); 'vuoto9' per V, perché 'v9' è già la vista 9 senza interruttori. */
+Object.assign(NOTES,{
+  v8:{tag:'Lezione 12 · vista 8',title:'Parole vere: la v1 e i testi veri, a confronto',
+    look:['Sopra i telefoni scegliete una delle quattro schermate. A sinistra com\'è nella v1 (scritta per l\'esempio), a destra con i testi veri.','«Aggiungi una pianta», «Promemoria» e «Profilo» non sono schermate chiave: il brief le nominava soltanto, e lì l\'AI ha riempito i vuoti con testi finti.','«Scheda della pianta – annaffiata» è chiave: i testi sono già veri. Ne cambia uno solo, e lo ha fatto vedere la prova con la coppia vicina.'],
+    say:'Un segnaposto è un testo finto messo lì in attesa di quello vero. L\'AI lo mette dove il brief non diceva niente. I nomi in inglese sono segnaposti anche se sembrano testi; «Salva» è un bottone vero, ma generico: salva dove?',
+    ask:'Quale di questi vi sarebbe sfuggito, perché sembrava già un testo?'},
+  'p8-add':{tag:'Lezione 12 · vista 8 · P',title:'Segna i segnaposti: «Aggiungi una pianta»',
+    look:['1 · «Add plant»: segnaposto, un nome in inglese. Diventa «Aggiungi una pianta».','2 · «Plant name»: segnaposto. Diventa «Nome della pianta», l\'etichetta del Campo di testo di Lezione 10.','3 · «Salva»: bottone generico, non dice dove. Toccandolo la pianta entra nell\'elenco: «Aggiungi alle mie piante».'],
+    say:'Non è una schermata chiave: i testi si cambiano direttamente nel prototipo, con un prompt e una riga del registro, la 28.',
+    ask:'Per ogni bottone: cosa succede quando lo toccate? Il testo lo dice, con un verbo e una cosa?'},
+  'p8-rem':{tag:'Lezione 12 · vista 8 · P',title:'Segna i segnaposti: «Promemoria»',
+    look:['1, 2, 3 · le righe «Lorem ipsum»: segnaposti.','A destra i promemoria delle piante di Marta: «Basilico · oggi», «Ficus · domani», «Monstera · fra 5 giorni» (scritti per l\'esempio).'],
+    say:'Il lorem ipsum serve al grafico per vedere la forma prima delle parole. In un\'app le parole sono la forma. Al test di Lezione 14 una persona che legge «Lorem ipsum» non sbaglia: si ferma, e il test non vi dice niente.',
+    ask:'Nella vostra v1, quale schermata fuori dalle 3 chiave ha ancora il lorem ipsum?'},
+  'p8-prof':{tag:'Lezione 12 · vista 8 · P',title:'Segna i segnaposti: «Profilo»',
+    look:['1 · «Titolo»: segnaposto. Diventa «Profilo», il nome della voce della barra.','2 · «User»: segnaposto, in inglese. Diventa il nome dell\'utente: «Marta».'],
+    say:'Sono i segnaposti più facili da perdere: sono corti e sembrano già un testo. Si cercano schermata per schermata, anche in quelle che non sono chiave.',
+    ask:'Quale di questi vi sarebbe sfuggito, perché sembrava già un testo?'},
+  'p8-ann':{tag:'Lezione 12 · vista 8 · P',title:'Segna i segnaposti: qui c\'è un testo vero, ma ambiguo',
+    look:['1 · «Prossima fra 3 giorni»: testo vero ma ambiguo. È uguale a Figma, eppure alla prova la coppia vicina ha chiesto «prossima cosa?».','Diventa «Prossima annaffiatura fra 3 giorni»: deciso e provato in Figma, poi passato al prototipo con la riga 27.','«Segna annaffiatura» resta disattivato: l\'annaffiatura di oggi è fatta, e il testo accanto dice quando si potrà rifare.'],
+    say:'Qui il problema non è un segnaposto: è un testo che chi lo ha scritto capisce e chi lo legge no. Lo trova solo un\'altra persona. È una schermata chiave: si cambia prima in Figma, poi nel prototipo.',
+    ask:'Alla prova, la coppia vicina ha capito ogni testo delle vostre 3 schermate chiave? Se no, cosa riscrivete?'},
+  v9:{tag:'Lezione 12 · vista 9',title:'Prova il flusso: tre giri, senza ricaricare',
+    look:['Giro 1, il percorso normale: in «Le mie piante» toccate il Basilico, poi «Segna annaffiatura». Compare «Annaffiatura segnata».','Giro 2, senza ricaricare: il Basilico è già annaffiato. A ogni schermata provate il tasto indietro e la barra in basso.','Giro 3, dagli stati: accendete V, poi E, e in ogni stato toccate il bottone che dovrebbe portare fuori.','Promemoria, Impara e Profilo hanno testi veri; i promemoria e i consigli di Impara sono scritti per l\'esempio.','Prima di ogni prova R riporta il telefono all\'inizio. A resta com\'è.'],
+    say:'Chi ha costruito il prototipo fa sempre lo stesso percorso, e così non vede il vicolo cieco. Qui niente si ricarica: al secondo giro il prototipo è come l\'ha lasciato il primo. «Segna annaffiatura» disattivato non è un vicolo cieco: accanto c\'è quando tornerà attivo, e si esce con indietro e con la barra.',
+    ask:'Da qui, come esco?'},
+  vuoto9:{tag:'Lezione 12 · vista 9 · V',title:'Stato vuoto: cosa manca e cosa fare',
+    look:['«Le mie piante» senza piante: «Ancora nessuna pianta» e il bottone «Aggiungi una pianta». Sono i testi di Lezione 8.','Sulla scheda del Basilico il diario è vuoto: «Il diario è vuoto» e «Aggiungi la prima foto». Per vederla, aprite la scheda prima di accendere V.','Toccate «Aggiungi una pianta»: con A spento non si apre niente.'],
+    say:'Lo stato vuoto non è una pagina bianca: dice cosa manca e offre un bottone che porta fuori. Ma il bottone deve portare davvero da qualche parte. Questo è il vicolo cieco del giro 3.',
+    ask:'Perché al primo giro non l\'avremmo mai trovato?'},
+  e9:{tag:'Lezione 12 · vista 9 · E',title:'Stato di errore: dire cosa non è riuscito',
+    look:['«Le mie piante»: «Non siamo riusciti a caricare le piante» e il bottone «Riprova». «Riprova» riporta le card e spegne E.','Sulla scheda di una pianta, con E acceso, toccate «Segna annaffiatura»: «Non siamo riusciti a salvare l\'annaffiatura» e «Riprova».','L\'errore è in colore/errore, sempre con l\'icona di avviso e una frase: mai il solo colore.','A Lezione 8 il primo diceva «Non riesco a caricare le piante»: ora i due errori parlano allo stesso modo.'],
+    say:'Un errore utile nomina la cosa che non è riuscita e offre un\'uscita. «Qualcosa è andato storto» si può scrivere in qualunque app: è quasi un segnaposto.',
+    ask:'Leggete i due errori di Vaso uno dopo l\'altro: sembra la stessa app che parla?'},
+  a9:{tag:'Lezione 12 · vista 9 · A',title:'Chiudi il vicolo cieco: il bottone porta da qualche parte',
+    look:['Con V acceso, «Aggiungi una pianta» ora apre la schermata «Aggiungi una pianta», con i testi veri e il tasto indietro.','Scrivete un nome e toccate «Aggiungi alle mie piante»: la pianta entra nell\'elenco. Senza nome, il campo dice cosa fare.','È la riga 30 del registro: un prompt, una modifica, il resto non cambia.'],
+    say:'Un vicolo cieco si chiude nell\'interfaccia: con un\'uscita, o con un testo che dice cosa succede e quando si potrà rifare. Il tasto R non lo chiude: prepara il test per la persona successiva, non corregge il design.',
+    ask:'Ogni bottone del vostro prototipo porta da qualche parte? Come lo avete controllato?'}
+});
+/* vista 8: le quattro schermate da scegliere sopra i telefoni */
+const SCR8={add:'Aggiungi una pianta',rem:'Promemoria',prof:'Profilo',ann:'Scheda della pianta – annaffiata'};
+/* vista 9: le piante della copia di lavoro. due = fra quanti giorni va
+   annaffiata; every = ogni quanti giorni (scritto per l'esempio, serve ai
+   promemoria e a «Prossima annaffiatura fra ...») */
+const PLANTS12=[
+  {n:'Basilico',note:'Annaffiata 3 giorni fa',last:'lunedì 12 ottobre',due:0,every:3,photos:4,k:0},
+  {n:'Monstera',note:'Annaffiata ieri',last:'mercoledì 14 ottobre',due:5,every:6,photos:2,k:1},
+  {n:'Ficus',note:'Annaffiata 2 giorni fa',last:'martedì 13 ottobre',due:1,every:3,photos:3,k:2}
+];
+/* «Impara»: scritto per l'esempio (il basilico come in «Consigli di cura», vista 7) */
+const TIPS=[['Basilico','Tanto sole, terra appena umida.'],['Monstera','Luce forte ma non diretta. Annaffiala quando la terra in superficie è asciutta.'],['Ficus','Non spostarlo spesso: se cambia posto, perde le foglie.']];
+
 /* ---------- stato ---------- */
-const S={view:1,c:false,t:false,b:false,f:false,k:false,i:false,d:false,s:false,focus:null,toast:null,toastAt:''};
+const S={view:1,c:false,t:false,b:false,f:false,k:false,i:false,d:false,s:false,p:false,v:false,e:false,a:false,s8:'add',focus:null,toast:null,toastAt:''};
 let toastTimer;
-function reset(){S.view=1;S.c=S.t=S.b=S.f=S.k=S.i=S.d=S.s=false;S.focus=null;S.toast=null;S.toastAt='';clearTimeout(toastTimer);render()}
+/* F: il telefono della vista 9. Resta com'è tra un giro e l'altro (non si ricarica) */
+function flowStart(){return {scr:'piante',k:0,plants:PLANTS12.map(p=>({...p,base:true,watered:false,adds:0})),name:'',nameErr:false,saveErr:false}}
+let F=flowStart();
+function reset(){S.view=1;S.c=S.t=S.b=S.f=S.k=S.i=S.d=S.s=false;S.p=S.v=S.e=S.a=false;S.s8='add';F=flowStart();S.focus=null;S.toast=null;S.toastAt='';clearTimeout(toastTimer);render()}
+/* R sulla vista 9: solo il telefono all'inizio, V ed E spenti, A com'è; si resta sulla vista 9 */
+function resetFlow(){F=flowStart();S.v=S.e=false;refocus();render()}
+function refocus(){if(!(S.focus&&S[S.focus]))S.focus=Object.keys(ALLSW).filter(x=>S[x]&&swOn(x,S.view)).pop()||null}
 
 /* ---------- pezzi comuni ---------- */
 function status(){return `<div class="status"><span>9:41</span><span>●●● 82%</span></div>`}
@@ -717,11 +843,11 @@ function lab(mode,name){
 }
 const mark=m=>m==='inst'?'is-inst':m==='det'?'is-det':'';
 
-/* Card della pianta. style: angoli scritti a mano (solo vista 4) */
-function card(p,k,mode,style=''){
+/* Card della pianta. style: angoli scritti a mano (solo vista 4); f: il tocco nella vista 9 */
+function card(p,k,mode,style='',f=''){
   const [n,note,due]=p;
   const tag=mode==='main'?'div':'button';
-  return `<${tag} class="pc ${mode==='det'?'d-card':'c-card'} ${mark(mode)}" ${tag==='button'?'data-a="nav"':''} ${style?`style="${style}"`:''}>${lab(mode,'Card della pianta')}
+  return `<${tag} class="pc ${mode==='det'?'d-card':'c-card'} ${mark(mode)}" ${tag==='button'?(f?`data-f="${f}"`:'data-a="nav"'):''} ${style?`style="${style}"`:''}>${lab(mode,'Card della pianta')}
     <span class="thumb">${mini(k)}</span>
     <span class="txt">
       <span class="testo-sottotitolo c-testo">${n}</span>
@@ -730,19 +856,20 @@ function card(p,k,mode,style=''){
     </span>
   </${tag}>`;
 }
-/* Bottone. o: {sec, off, style, cls} */
+/* Bottone. o: {sec, off, style, cls, f}; f: il tocco nella vista 9 */
 function btn(label,mode,o={}){
   const tag=mode==='main'?'div':'button';
   const cls=mode==='det'?'':'c-btn'+(o.sec?' sec':'');
-  return `<${tag} class="bt testo-corpo ${cls} ${mark(mode)} ${o.cls||''}" ${tag==='button'?'data-a="nav"':''} ${o.off?(tag==='button'?'disabled':'style="opacity:.4"'):''} ${o.style?`style="${o.style}"`:''}>${lab(mode,'Bottone')}<span>${label}</span></${tag}>`;
+  return `<${tag} class="bt testo-corpo ${cls} ${mark(mode)} ${o.cls||''}" ${tag==='button'?(o.f?`data-f="${o.f}"`:'data-a="nav"'):''}${o.off?(tag==='button'?'disabled':'style="opacity:.4"'):''} ${o.style?`style="${o.style}"`:''}>${lab(mode,'Bottone')}<span>${label}</span></${tag}>`;
 }
-/* Barra di navigazione. active: indice della voce attiva; shop: la voce vecchia (vista 4) */
-function bar(mode,active=0,shop=false){
+/* Barra di navigazione. active: indice della voce attiva; shop: la voce vecchia (vista 4);
+   flow: le voci si toccano davvero (vista 9) */
+function bar(mode,active=0,shop=false,flow=false){
   const tabs=shop?[...TABS.slice(0,3),['bag','Shop'],TABS[3]]:TABS;
   const inst=mode!=='det';
   return `<nav class="tabbar ${inst?'c-bar':'d-bar'} ${shop?'five':''} ${mark(mode)}" aria-label="Barra in basso">${lab(mode,'Barra di navigazione')}${tabs.map(([ic,l],i)=>{
     const on=i===active;
-    return `<${mode==='main'?'span':'button'} class="tab" ${on?'aria-current="page"':''} ${mode==='main'?'':'data-a="nav"'}><span class="ic" aria-hidden="true">${inst&&on?IF[ic]:I[ic]}</span><span class="lb testo-nota ${inst?'':'c-secondario'}">${l}</span></${mode==='main'?'span':'button'}>`;
+    return `<${mode==='main'?'span':'button'} class="tab" ${on?'aria-current="page"':''} ${mode==='main'?'':flow?`data-f="tab${i}"`:'data-a="nav"'}><span class="ic" aria-hidden="true">${inst&&on?IF[ic]:I[ic]}</span><span class="lb testo-nota ${inst?'':'c-secondario'}">${l}</span></${mode==='main'?'span':'button'}>`;
   }).join('')}</nav>`;
 }
 
@@ -816,6 +943,126 @@ function sysRows(){
     <p class="foot">Righe copiate da sistema-vaso.md (Lezione 11). Scritto per l'esempio: rifatta la prova in AI Studio, si cambiano con le differenze vere.</p></div>`;
 }
 
+/* ==================== LEZIONE 12 ==================== */
+const when=d=>d===0?'oggi':d===1?'domani':`fra ${d} giorni`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hero12(p){return p.k===0?basil():mini(p.k).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" ')}
+/* i promemoria: le piante con una data, la più vicina in cima */
+function remRows(list){
+  const r=list.filter(p=>p.watered||p.due!=null).map(p=>({n:p.n,d:p.watered?p.every:p.due})).sort((a,b)=>a.d-b.d);
+  if(!r.length)return `<p class="testo-corpo c-secondario" style="margin:0">Ancora nessun promemoria</p>`;
+  return r.map(x=>`<div class="rem"><span class="testo-sottotitolo c-testo">${x.n} · ${when(x.d)}</span><span class="testo-nota c-secondario">Annaffiatura</span></div>`).join('');
+}
+/* «Scheda della pianta» di Lezione 12 (istanze, come la vista 5, senza nome latino).
+   o.flow: si tocca davvero (vista 9); o.empty: diario vuoto (V);
+   o.next e o.mk: il testo dopo «Segna annaffiatura» e il suo segno P (vista 8) */
+function scheda12(p,o={}){
+  const fl=o.flow,on=x=>fl?x:'';
+  const photos=(o.empty?0:p.photos)+p.adds;
+  const thirsty=p.due===0&&!p.watered;
+  const act=p.watered
+    ?`<p class="ok-line testo-corpo c-primario">${I.check}<span>Annaffiatura segnata</span></p>`+btn('Segna annaffiatura','inst',{off:true,cls:'gap-s'})+
+     `<p class="next testo-corpo c-secondario"><span class="side${o.mk||''}">${o.next||`Prossima annaffiatura fra ${p.every} giorni`}</span></p>`
+    :btn('Segna annaffiatura','inst',{cls:'gap-l',f:on('water')})+(fl&&F.saveErr
+      ?`<p class="err-box after testo-corpo c-errore">${I.alert}<span>Non siamo riusciti a salvare l'annaffiatura</span></p>`+btn('Riprova','inst',{sec:true,cls:'gap-s',f:'retrySave'}):'');
+  return status()+`
+  <div class="top"><button class="icon-btn" aria-label="Indietro, a Le mie piante" ${fl?'data-f="back"':'data-a="nav"'}>${I.back}</button></div>
+  <div class="body">
+    <div class="hero-img">${hero12(p)}</div>
+    <h1 class="testo-titolo c-testo" style="margin:0">${p.n}</h1>
+    <p class="last testo-corpo c-testo" style="margin-top:var(--spazio-s)">Ultima annaffiatura: ${p.watered?'oggi':p.last||'nessuna'}</p>
+    ${thirsty?`<span class="thirst testo-corpo c-acqua">${I.drop}<span>Ha sete oggi</span></span>`:''}
+    ${act}
+    ${photos?btn('Aggiungi una foto','inst',{sec:true,cls:'gap-s',f:on('photo')}):''}
+    <div class="diary" style="margin-top:var(--spazio-l)">
+      <div class="diary-h"><h2 class="testo-sottotitolo c-testo">Diario</h2>${photos?`<span class="testo-nota c-secondario">${photos} foto</span>`:''}</div>
+      ${photos?`<div class="photos">${Array.from({length:Math.min(photos,3)},(_,i)=>`<div>${mini(i<p.adds?3:p.k)}</div>`).join('')}</div>`
+        :`<p class="empty-d testo-corpo c-secondario">Il diario è vuoto</p>`+btn('Aggiungi la prima foto','inst',{sec:true,cls:'gap-s',f:on('photo')})}
+    </div>
+  </div>`+bar('inst',0,false,fl);
+}
+
+/* ---------- vista 8: la v1 (t=false, scritta per l'esempio) e i testi veri (t=true), V6 ----------
+   d(n): il segno P sul testo da cambiare, solo a sinistra */
+function s8(kind,t){
+  const d=n=>t?'':dif(n,1);
+  if(kind==='ann')return scheda12({...PLANTS12[0],watered:true,adds:0},{next:t?'Prossima annaffiatura fra 3 giorni':'Prossima fra 3 giorni',mk:d(1)});
+  if(kind==='add')return status()+`
+  <div class="top"><button class="icon-btn" aria-label="Indietro, a Le mie piante" data-a="nav">${I.back}</button></div>
+  <div class="body">
+    <h1 class="testo-titolo c-testo scr-h"><span class="side${d(1)}">${t?'Aggiungi una pianta':'Add plant'}</span></h1>
+    <div class="fld"><span class="testo-nota c-testo"><span class="side${d(2)}">${t?'Nome della pianta':'Plant name'}</span></span><span class="box testo-corpo"></span></div>
+    ${btn(t?'Aggiungi alle mie piante':'Salva','inst',{cls:'gap-l'+d(3)})}
+  </div>`+bar('inst',0);
+  if(kind==='rem')return status()+`
+  <div class="top"><h1 class="testo-titolo c-testo">Promemoria</h1></div>
+  <div class="body">${t?remRows(PLANTS12.map(p=>({...p,watered:false})))
+    :[1,2,3].map(n=>`<div class="rem"><span class="testo-sottotitolo c-testo"><span class="side${d(n)}">Lorem ipsum dolor</span></span><span class="testo-nota c-secondario">Lorem ipsum sit amet</span></div>`).join('')}</div>`+bar('inst',1);
+  return status()+`
+  <div class="top"><h1 class="testo-titolo c-testo"><span class="side${d(1)}">${t?'Profilo':'Titolo'}</span></h1></div>
+  <div class="body"><div class="who"><span class="avatar" aria-hidden="true">${I.user}</span><span class="testo-sottotitolo c-testo side${d(2)}">${t?'Marta':'User'}</span></div></div>`+bar('inst',3);
+}
+function device12(id,cap,h,cls){
+  if(S.toast&&S.toastAt===id)h+=`<div class="toast" role="status">${S.toast}</div>`;
+  return `<div class="device"><p class="cap">${cap}</p><div class="phone${id==='flow'?'':' duo'}"><div class="screen st-c ${cls}" data-screen="${id}">${h}</div></div></div>`;
+}
+
+/* ---------- vista 9: la copia di lavoro, tutta da toccare (V7, V8) ---------- */
+/* con V acceso le piante di partenza non ci sono; restano quelle aggiunte durante la prova */
+const visible=()=>F.plants.map((p,i)=>[p,i]).filter(([p])=>!(S.v&&p.base));
+function fPiante(){
+  const vis=visible();
+  let main;
+  if(S.e)main=`<p class="err-box testo-corpo c-errore" style="margin:0">${I.alert}<span>Non siamo riusciti a caricare le piante</span></p>`+btn('Riprova','inst',{sec:true,cls:'gap-s',f:'reload'});
+  else if(!vis.length)main=`<div class="empty"><h2 class="testo-sottotitolo c-testo">Ancora nessuna pianta</h2>${btn('Aggiungi una pianta','inst',{cls:'gap-l',f:'addEmpty'})}</div>`;
+  else{
+    const thirsty=vis.some(([p])=>p.due===0&&!p.watered);
+    main=`<p class="v2-greet testo-corpo c-testo">${thirsty?'Ciao Marta, oggi una pianta ha sete.':'Ciao Marta, oggi nessuna pianta ha sete.'}</p>`+
+      vis.map(([p,i])=>card([p.n,p.watered?'Annaffiata oggi':p.note,p.due===0&&!p.watered],p.k,'inst','',`open${i}`)).join('')+
+      btn('Aggiungi una pianta','inst',{cls:'gap-l',f:'add'});
+  }
+  return status()+`<div class="top"><h1 class="testo-titolo c-testo">Le mie piante</h1></div><div class="body">${main}</div>`+bar('inst',0,false,true);
+}
+function fAdd(){
+  return status()+`
+  <div class="top"><button class="icon-btn" aria-label="Indietro, a Le mie piante" data-f="back">${I.back}</button></div>
+  <div class="body">
+    <h1 class="testo-titolo c-testo scr-h">Aggiungi una pianta</h1>
+    <div class="fld${F.nameErr?' err':''}"><label class="testo-nota c-testo" for="nm">Nome della pianta</label><input id="nm" class="box testo-corpo" type="text" maxlength="24" autocomplete="off" value="${esc(F.name)}">${F.nameErr?`<span class="msg testo-nota">${I.alert}<span>Scrivi un nome: ti serve per riconoscerla</span></span>`:''}</div>
+    ${btn('Aggiungi alle mie piante','inst',{cls:'gap-l',f:'save'})}
+  </div>`+bar('inst',0,false,true);
+}
+function fScreen(){
+  const top=t=>status()+`<div class="top"><h1 class="testo-titolo c-testo">${t}</h1></div>`;
+  switch(F.scr){
+    case 'scheda':return scheda12(F.plants[F.k],{flow:true,empty:S.v&&F.plants[F.k].base});
+    case 'add':return fAdd();
+    case 'rem':return top('Promemoria')+`<div class="body">${remRows(visible().map(([p])=>p))}</div>`+bar('inst',1,false,true);
+    case 'impara':return top('Impara')+`<div class="body">${TIPS.map(([n,x])=>`<div class="rem"><span class="testo-sottotitolo c-testo">${n}</span><span class="testo-corpo c-testo">${x}</span></div>`).join('')}</div>`+bar('inst',2,false,true);
+    case 'prof':return top('Profilo')+`<div class="body"><div class="who"><span class="avatar" aria-hidden="true">${I.user}</span><span class="testo-sottotitolo c-testo">Marta</span></div></div>`+bar('inst',3,false,true);
+    default:return fPiante();
+  }
+}
+/* i tocchi della vista 9: lo stato resta, niente si ricarica */
+function flow(a){
+  const p=F.plants[F.k];
+  if(a.startsWith('open')){F.k=Number(a.slice(4));F.scr='scheda';F.saveErr=false}
+  else if(a.startsWith('tab'))F.scr=['piante','rem','impara','prof'][Number(a.slice(3))];
+  else if(a==='back')F.scr='piante';
+  else if(a==='add'||(a==='addEmpty'&&S.a)){F.scr='add';F.nameErr=false}
+  else if(a==='addEmpty')return;   /* il vicolo cieco di V8: con A spento non succede niente */
+  else if(a==='water'){if(S.e)F.saveErr=true;else{p.watered=true;F.saveErr=false}}
+  else if(a==='retrySave'){S.e=false;refocus();p.watered=true;F.saveErr=false}
+  else if(a==='reload'){S.e=false;refocus()}
+  else if(a==='photo')p.adds++;
+  else if(a==='save'){
+    const n=F.name.trim();
+    if(!n)F.nameErr=true;
+    else{F.plants.push({n:esc(n),note:'Aggiunta oggi',last:'',due:null,every:3,photos:0,k:3,base:false,watered:false,adds:0});F.name='';F.nameErr=false;F.scr='piante'}
+  }
+  render();
+}
+
 /* ---------- vista 6: la pagina «Componenti» ---------- */
 function sheetComp(){
   const v=(name,html)=>`<div class="var"><span class="var-n">${name}</span>${html}</div>`;
@@ -862,9 +1109,15 @@ function applyContrast(root){
 function render(){
   const ph=document.getElementById('phones');
   ph.classList.toggle('tall',S.view===3||S.view===6);
-  ph.classList.toggle('duo',S.view===4||S.view===5||S.view===7);
+  ph.classList.toggle('duo',S.view===4||S.view===5||S.view===7||S.view===8);
   ph.classList.toggle('v7',S.view===7);
+  ph.classList.toggle('v8',S.view===8);
   if(S.view===3){ph.innerHTML=sheet()}
+  else if(S.view===8){
+    const pick=`<div class="seg s8" role="group" aria-label="Schermata da confrontare">${Object.entries(SCR8).map(([k,x])=>`<button aria-pressed="${S.s8===k}" data-s8="${k}">${x}</button>`).join('')}</div>`;
+    ph.innerHTML=pick+`<div class="duo-row">${device12('v1','Nella v1 (scritta per l\'esempio)',s8(S.s8,false),'st-v8'+(S.p?' show-p':''))+device12('vero','Con i testi veri',s8(S.s8,true),'st-v8')}</div>`;
+  }
+  else if(S.view===9){ph.innerHTML=device12('flow','La copia di lavoro di Vaso (scritta per l\'esempio)',fScreen(),'st-v9')}
   else if(S.view===7){
     ph.innerHTML=`<div class="duo-row">${device11('figma','In Figma',scheda11(false))+device11('ai','Rigenerata dall\'AI (scritta per l\'esempio)',scheda11(true))}</div>`+(S.s?sysRows():'');
   }
@@ -883,23 +1136,28 @@ function render(){
 }
 
 function renderPanel(){
-  const les=S.view<=3?9:S.view<=6?10:11;
+  const les=S.view<=3?9:S.view<=6?10:S.view===7?11:12;
   document.getElementById('title').textContent=HEAD[les][0];
   document.getElementById('lead').textContent=HEAD[les][1];
   const segs=V=>Object.entries(V).map(([k,x])=>`<button aria-pressed="${S.view==k}" data-view="${k}"><kbd>${k}</kbd>${x}</button>`).join('');
   document.getElementById('views').innerHTML=segs(VIEWS);
   document.getElementById('views10').innerHTML=segs(VIEWS10);
   document.getElementById('views11').innerHTML=segs(VIEWS11);
+  document.getElementById('views12').innerHTML=segs(VIEWS12);
   const sws=SW=>Object.entries(SW).map(([k,x])=>`<button class="switch" role="switch" aria-checked="${S[k]}" data-sw="${k}" ${swOn(k,S.view)?'':'disabled'}><span class="knob" aria-hidden="true"></span><span><kbd>${k.toUpperCase()}</kbd>${x}</span></button>`).join('');
   document.getElementById('switches').innerHTML=sws(SWITCHES);
   document.getElementById('switches10').innerHTML=sws(SWITCHES10);
   document.getElementById('switches11').innerHTML=sws(SWITCHES11);
+  document.getElementById('switches12').innerHTML=sws(SWITCHES12);
+  document.getElementById('reset').textContent=S.view===9?'Riporta il telefono all\'inizio (V ed E spenti, A resta com\'è)':'Ricomincia (vista 1, interruttori spenti)';
   document.getElementById('swHint').hidden=S.view!==3;
   document.getElementById('swHint10').hidden=S.view!==6;
   /* il testo segue l'ultimo interruttore acceso che vale su questa vista */
   let f=S.focus;
   if(!(f&&S[f]&&swOn(f,S.view)))f=Object.keys(ALLSW).filter(x=>S[x]&&swOn(x,S.view)).pop()||null;
-  const key=f?f+S.view:'v'+S.view;
+  let key=f?f+S.view:'v'+S.view;
+  if(f==='v')key='vuoto9';          /* Lezione 12: 'v9' è già la vista 9 */
+  if(f==='p')key='p8-'+S.s8;        /* Lezione 12: P dipende dalla schermata scelta */
   const n=NOTES[key];
   document.getElementById('card').innerHTML=`<span class="tag">${n.tag}</span><h3>${n.title}</h3>
     <h4>Cosa guardare</h4><ul>${n.look.map(x=>`<li>${x}</li>`).join('')}</ul>
@@ -912,12 +1170,16 @@ function setView(v){S.view=v;S.toast=null;render()}
 function toggle(k){
   if(!swOn(k,S.view))return;
   S[k]=!S[k];
+  if(k==='e'&&!S.e)F.saveErr=false;
   if(S[k])S.focus=k;
   else if(S.focus===k)S.focus=Object.keys(ALLSW).filter(x=>S[x]&&swOn(x,S.view)).pop()||null;
   render();
 }
 function toast(msg){S.toast=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{S.toast=null;render()},2200)}
 document.getElementById('phones').addEventListener('click',e=>{
+  /* Lezione 12: la schermata scelta sopra i telefoni (vista 8) e i tocchi veri (vista 9) */
+  const s8b=e.target.closest('[data-s8]');if(s8b){S.s8=s8b.dataset.s8;S.toast=null;render();return}
+  const fb=e.target.closest('[data-f]');if(fb){ripple(e);flow(fb.dataset.f);return}
   const el=e.target.closest('[data-a]');if(!el)return;
   const sc=el.closest('[data-screen]');S.toastAt=sc?sc.dataset.screen:'';
   ripple(e);toast('Qui guardiamo solo questa schermata');render();
@@ -926,14 +1188,18 @@ document.querySelector('.panel').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.view)setView(Number(b.dataset.view));
   else if(b.dataset.sw)toggle(b.dataset.sw);
-  else if(b.id==='reset')reset();
+  else if(b.id==='reset')(S.view===9?resetFlow:reset)();
 });
+/* vista 9: il nome scritto nel campo resta anche se il telefono si ridisegna */
+document.getElementById('phones').addEventListener('input',e=>{if(e.target.id==='nm')F.name=e.target.value});
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
+  /* mentre si scrive nel campo della vista 9 i tasti sono lettere, non comandi */
+  if(e.target.closest&&e.target.closest('input')){if(e.key==='Enter'&&e.target.id==='nm')flow('save');return}
   const k=e.key.toLowerCase();
-  if(/^[1-7]$/.test(k))setView(Number(k));
+  if(/^[1-9]$/.test(k))setView(Number(k));
   else if(k in ALLSW)toggle(k);
-  else if(k==='r')reset();
+  else if(k==='r')(S.view===9?resetFlow:reset)();
 });
 function ripple(e){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!e.clientX)return;
