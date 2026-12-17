@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaso — Il movimento (Lezione 13)</title>
+<!--
+  =====================================================================
+  VASO — app di esempio sul movimento, Lezione 13 · Corso UX/UI Design
+  Non è un'app confusa: mostra le stesse azioni animate in modi diversi.
+  "Vaso" è un'app inventata per curare le piante di casa.
+  Specifica: V1-V4 di lezioni/13_movimento-innovazione/case-study.md.
+  =====================================================================
+  Viste (tasti 1-4; l'indirizzo finisce con #1 ... #4 e si può riaprire lì):
+    1 Conferma                 V1, varianti A (300 ms) e B (600 ms)
+    2 Dalla card alla scheda   V2, varianti A e B (300 ms), con il ritorno
+    3 La pianta che cambia     V3: data vera e memoria (localStorage)
+    4 Il caso sbagliato        V4: coriandoli 2,5 s, tocchi bloccati apposta
+  Tasti: A B variante · R ricomincia · L rallenta al 25% · M meno movimento
+         G passa un giorno (vista 3) · S mostra o nasconde la scelta
+  Tutti i tempi stanno nell'oggetto T qui sotto, nel JavaScript.
+  Un solo file, nessuna risorsa esterna: funziona offline.
+  =====================================================================
+-->
+<style>
+:root{
+  /* pannello: gli stessi colori dei prototipi di Lezione 7 e 9 */
+  --page:#E8EDEF; --ink:#16202A; --muted:#566370; --line:#C6D0D5;
+  --water:#1D6AAE; --water-soft:#DCEAF6; --leaf:#2D6A45; --leaf-soft:#E3EFE6;
+  --font:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --plain:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  /* i token di Vaso */
+  --colore-sfondo:#F6F8F4; --colore-superficie:#FFFFFF; --colore-testo:#16202A; --colore-testo-secondario:#566370;
+  --colore-primario:#2D6A45; --colore-acqua:#1D6AAE; --colore-errore:#B3261E;
+  --spazio-s:8px; --spazio-m:16px; --spazio-l:24px; --raggio-controllo:8px; --raggio-card:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.stage{max-width:1320px;margin:0 auto;padding:16px 24px;display:grid;grid-template-columns:380px minmax(0,1fr);grid-template-areas:"phone ctrl" "phone info";grid-template-rows:auto 1fr;column-gap:44px;row-gap:18px;align-items:start}
+.device{grid-area:phone;position:sticky;top:16px}
+.ctrl{grid-area:ctrl;min-width:0;padding-top:8px}
+.info{grid-area:info;min-width:0;max-width:760px}
+
+/* ---------- telefono ---------- */
+.phone{width:380px;height:clamp(640px,calc(100vh - 32px),760px);border-radius:44px;background:#1B1F23;padding:12px;box-shadow:0 30px 60px -30px rgba(22,32,42,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;background:var(--colore-sfondo);color:var(--colore-testo);isolation:isolate}
+.status{height:32px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font:700 13px/1 var(--plain)}
+.pages{position:relative;flex:1;min-height:0;overflow:hidden}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--colore-sfondo)}
+.page.gone{pointer-events:none}
+.page.slide{box-shadow:-10px 0 24px -12px rgba(22,32,42,.35)}
+.top{flex:none;display:flex;align-items:center;min-height:48px;padding:0 var(--spazio-m)}
+.body{flex:1;min-height:0;overflow:auto;padding:0 var(--spazio-m) var(--spazio-m);position:relative}
+h1,h2,p{margin:0}
+.t-titolo{font-size:28px;font-weight:700;line-height:1.15}
+.t-sotto{font-size:20px;font-weight:600;line-height:1.2}
+.t-corpo{font-size:16px;font-weight:400;line-height:1.4}
+.t-nota{font-size:13px;font-weight:400;line-height:1.35}
+.c-sec{color:var(--colore-testo-secondario)}
+.page h1:focus{outline:none}
+.icon-btn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;margin-left:-10px}
+.icon-btn svg{width:24px;height:24px}
+.greet{margin-bottom:14px}
+.pc{width:100%;display:flex;align-items:center;gap:var(--spazio-m);padding:14px var(--spazio-m);margin-bottom:var(--spazio-s);border:0;border-radius:var(--raggio-card);background:var(--colore-superficie);box-shadow:0 6px 14px -10px rgba(22,32,42,.45);text-align:left}
+.pc .txt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.thumb{width:52px;height:52px;flex:none;border-radius:14px;overflow:hidden}
+.thumb svg,.hero svg,.photos svg,.fly svg{width:100%;height:100%;display:block}
+.thirst{display:inline-flex;align-items:center;gap:5px;color:var(--colore-acqua)}
+.thirst svg{width:17px;height:17px;flex:none}
+.hero{height:112px;border-radius:16px;overflow:hidden;margin-bottom:10px}
+.fly{position:absolute;overflow:hidden;z-index:5;pointer-events:none}
+.box{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px var(--spazio-m);border-radius:var(--raggio-card);background:var(--colore-superficie);box-shadow:0 6px 14px -10px rgba(22,32,42,.45)}
+.box-t{flex:1;min-width:0}
+.lines{display:grid;margin-top:2px;min-height:47px}
+.lines>div{grid-area:1/1}
+.lines p{min-height:22px}
+.plant{width:100px;height:118px;flex:none;margin:0 -8px 0 0;color:var(--colore-primario)}
+.v3 .hero{height:84px}
+.v3 .box{align-items:flex-start;gap:8px}
+.v3 .lines{min-height:91px}   /* posto per quattro righe: il riquadro non cambia altezza */
+.c-btn{width:100%;min-height:48px;padding:0 var(--spazio-m);border:0;border-radius:var(--raggio-controllo);background:var(--colore-primario);color:var(--colore-superficie)}
+.c-btn[aria-disabled="true"]{opacity:.4;cursor:default}
+.act{margin-top:var(--spazio-m)}
+.gap-l{margin-top:var(--spazio-l)}
+.diary{margin-top:var(--spazio-m)}
+.diary.ghost{position:absolute;margin:0;pointer-events:none}
+.diary-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photos>div{height:72px;border-radius:12px;overflow:hidden}
+.strip{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:var(--spazio-s);padding:0 var(--spazio-m);border-radius:14px;background:#1F2A24;color:#fff;font-weight:700}
+.strip svg{width:20px;height:20px;flex:none}
+.strip.over{position:absolute;margin:0;z-index:8;pointer-events:none}
+.del{display:block;min-height:44px;margin-top:6px;padding:0;border:0;background:transparent;color:var(--colore-errore);position:relative}
+.pass{display:block;min-height:44px;padding:0 14px;margin-top:4px;border:1px dashed var(--colore-testo-secondario);border-radius:10px;background:transparent;color:var(--colore-testo-secondario)}
+.tabbar{flex:none;position:relative;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);padding:5px 4px 10px;background:var(--colore-superficie);border-top:1px solid #DDE4DE}
+.tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;border-radius:10px;min-height:48px;color:var(--colore-testo-secondario)}
+.tab svg{width:22px;height:22px}
+.tab .ic{display:grid;place-items:center;height:26px}
+.tab[aria-current]{color:var(--colore-primario)}
+.msg{position:absolute;left:16px;right:16px;bottom:84px;z-index:9;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 24px -12px rgba(22,32,42,.5);pointer-events:none}
+/* V4, il caso sbagliato: questo foglio copre tutto e si prende ogni tocco */
+.party{position:absolute;inset:0;z-index:20;overflow:hidden;cursor:wait}
+.party i{position:absolute;top:0;display:block}
+
+/* ---------- pannello ---------- */
+.title{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
+.lab{font-size:15px;color:var(--muted);font-weight:700;margin:0 0 8px}
+.ctrl>section+section{margin-top:16px}
+.seg,.switches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg button,.plain{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg button:disabled,.plain:disabled{opacity:.45;cursor:default}
+.seg .picked{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:var(--leaf-soft);color:#1E4A30;font-size:13px}
+kbd{font:inherit;font-size:13px;opacity:.7;margin-right:7px}
+.switch{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px 7px 8px;font-weight:700}
+.knob{width:46px;height:26px;border-radius:999px;background:#7D8A92;position:relative;flex:none}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.switch[aria-checked="true"]{border-color:var(--ink)}
+.switch[aria-checked="true"] .knob{background:var(--leaf)}
+.switch[aria-checked="true"] .knob::after{left:23px}
+.calm{margin-top:12px;max-width:760px;padding:10px 14px;border-radius:12px;background:var(--water-soft);font-size:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 20px 18px}
+.card h2{font-size:22px;letter-spacing:-.01em;margin-bottom:10px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 18px}
+.card dt{color:var(--muted)}
+.card dd{margin:0;font-weight:700}
+.ask{margin:14px 0 12px}
+.why{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--leaf-soft);color:#1E4A30}
+.keys{font-size:15px;color:var(--muted);margin-top:12px}
+
+@media (max-width:900px){
+  .stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"ctrl" "phone" "info";grid-template-rows:none;padding:12px 16px 28px;row-gap:16px}
+  .device{position:static;display:flex;justify-content:center}
+  .phone{width:min(380px,100%);height:clamp(600px,calc(100vh - 24px),720px)}
+  .title{font-size:22px;margin-bottom:10px}
+  .lab{display:none}
+  .ctrl{padding-top:0}
+  .ctrl>section+section{margin-top:10px}
+  .seg button,.plain{padding:8px 13px}
+  .card dl{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  .switch{font-size:15px;padding-right:13px;gap:8px}
+  #views{display:grid;grid-template-columns:1fr 1fr}
+  #views button{padding:6px 8px;font-size:15px;line-height:1.2}
+  #views kbd,#variants kbd,.switch kbd,.plain kbd{display:none}
+  #variants{display:grid;grid-template-columns:1fr 1fr}
+  #variants button{font-size:15px;line-height:1.2}
+  .seg .picked{margin-left:4px}
+}
+@media (max-width:380px){.screen:not(.v3) .lines{min-height:69px}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="ctrl">
+    <h1 class="title">Vaso, il movimento</h1>
+    <section><p class="lab">Vista</p><div class="seg" id="views" role="group" aria-label="Vista"></div></section>
+    <section><p class="lab">Variante</p><div class="seg" id="variants" role="group" aria-label="Variante"></div></section>
+    <section><p class="lab">Comandi</p><div class="switches" id="commands"></div>
+      <p class="calm" id="calm" role="status" hidden></p></section>
+  </div>
+  <div class="device"><div class="phone"><div class="screen" id="screen"></div></div></div>
+  <div class="info">
+    <div class="card" id="card"></div>
+    <p class="keys">Tasti: 1–4 vista · A B variante · R ricomincia · L rallenta · M meno movimento · G passa un giorno (vista 3) · S scelta</p>
+  </div>
+</main>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ---------- tutti i tempi (ms), da case-study.md ---------- */
+const T={
+  v1a:{press:100,change:200,rise:24},     /* 0-100 il bottone, 100-300 il resto */
+  v1b:{all:600,over:8,peak:.66},          /* la striscia supera il posto di 8 px, poi torna */
+  v2:{all:300,half:150},
+  v3:{plant:400,wait:300},                /* la pianta parte quando la conferma è già al suo posto */
+  v4:{all:2500},
+  calm:150                                /* meno movimento: solo una dissolvenza breve */
+};
+const EASE='ease-out';                    /* parte veloce e finisce piano */
+const SLOW=.25;
+const KEY='vaso-l13-annaffiatura';
+
+/* ---------- icone e disegni ---------- */
+const ic=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={
+  leaf:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19l7-7" stroke="#FFFFFF"/></svg>',
+  bell:ic('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>'),
+  book:ic('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/>'),
+  user:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),
+  drop:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.4s6.7 7 6.7 11.8a6.7 6.7 0 0 1-13.4 0C5.3 9.4 12 2.4 12 2.4z"/></svg>',
+  back:ic('<path d="M15 5l-7 7 7 7"/>',2.4),
+  check:ic('<path d="M5 12.5l5 5 9-11"/>',3)
+};
+/* la "foto" di ogni pianta: lo stesso disegno nella card, nella scheda e nel volo di V2 */
+const LEAVES=[[150,70,-30,1],[118,88,-60,.9],[184,86,40,.95],[136,52,-10,.8],[168,50,20,.85],[104,110,-75,.75],[198,108,70,.8],[150,40,0,.7],[126,112,-40,.7],[176,112,35,.7]];
+function photo(k){
+  const pal=[['','#E3EFE6',''],['#2F7A54','#DCEDE2','#9C7A5B'],['#5E8C3E','#EAEDE4','#B0603A'],['#3F8A52','#E6EFE3','#A86A45']][k];
+  const pot=k?`<path d="M14 28h16l-2 12H16z" fill="${pal[2]}"/>`:'';
+  const sh=k?['',`<path d="M22 28C10 26 8 14 16 9c2 6 6 8 6 19zM22 28c12-2 14-14 6-19-2 6-6 8-6 19z" fill="${pal[0]}"/>`,
+    `<path d="M22 20v8" stroke="${pal[2]}" stroke-width="2"/><circle cx="22" cy="14" r="9" fill="${pal[0]}"/>`,
+    `<path d="M22 28V8M22 12l-5-3M22 16l5-3M22 20l-5-3M22 24l5-3" stroke="${pal[0]}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`][k]:'';
+  const basil=`<path d="M150 140V78M150 110l-24-18M150 100l26-16M150 90l-12-30M150 88l14-32" stroke="#3E7D4F" stroke-width="4" fill="none" stroke-linecap="round"/>${LEAVES.map(([x,y,r,s],i)=>`<ellipse cx="${x}" cy="${y}" rx="${18*s}" ry="${11*s}" transform="rotate(${r} ${x} ${y})" fill="${['#4C9A5E','#5DAE6C','#3F8A52'][i%3]}"/>`).join('')}<path d="M112 132h76l-9 44h-58z" fill="#C8693F"/><rect x="106" y="126" width="88" height="14" rx="4" fill="#B65A33"/>`;
+  return `<svg viewBox="-110 0 520 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-110" width="520" height="180" fill="${pal[1]}"/><circle cx="344" cy="44" r="22" fill="#F7E3A6"/><path d="M-110 150h520v30h-520z" fill="#16202A" opacity=".06"/>${k?`<g transform="translate(73 12) scale(3.5)">${sh}${pot}</g>`:basil}</svg>`;
+}
+
+/* ---------- V3: il basilico a tratto ----------
+   Una posa è un elenco di numeri; tra due pose si passa contando in mezzo.
+   x,y = cima del gambo; cx,cy = quanto si curva; poi gli angoli delle foglie (90 = su) e w, quanto sono larghe. */
+const POSE=[
+  {x:48,y:30,cx:48,cy:52,low:22,mid:34,top:46,tip:90,w:.36},      /* giorni 0 e 1: dritta */
+  {x:48,y:31,cx:48,cy:52,low:-30,mid:28,top:42,tip:88,w:.34},     /* giorno 2: le foglie basse si piegano */
+  {x:74,y:44,cx:44,cy:0,low:-58,mid:-70,top:-82,tip:-52,w:.2}   /* dal giorno 3: afflosciata, e non peggiora */
+];
+const POSE_NAME=['Basilico dritto','Basilico con le foglie basse piegate','Basilico afflosciato'];
+const poseOf=d=>d<=1?0:d===2?1:2;
+function plantInner(q){
+  const at=t=>[(1-t)*(1-t)*48+2*(1-t)*t*q.cx+t*t*q.x,(1-t)*(1-t)*76+2*(1-t)*t*q.cy+t*t*q.y];
+  const leaf=(t,side,a,l)=>{const [x,y]=at(t),w=l*q.w;
+    return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${side} 1) rotate(${(-a).toFixed(2)})"><path d="M0 0C${l*.25} ${-w} ${l*.75} ${-w} ${l} 0C${l*.75} ${w} ${l*.25} ${w} 0 0z" fill="#E3EFE6"/><path d="M0 0H${l*.55}"/></g>`};
+  return `<path d="M48 76Q${q.cx} ${q.cy} ${q.x} ${q.y}" fill="none"/>`+
+    leaf(.28,1,q.low,24)+leaf(.36,-1,q.low,24)+leaf(.62,1,q.mid,21)+leaf(.7,-1,q.mid,21)+leaf(.97,1,q.top,16)+leaf(.97,-1,q.top,16)+leaf(1,1,q.tip,17)+
+    `<path d="M33 84l3.5 17h23L63 84z" fill="#fff"/><path d="M29 76h38v8H29z" fill="#fff"/>`;
+}
+const plantSvg=i=>`<svg class="plant" viewBox="13 8 82 97" role="img" aria-label="${POSE_NAME[i]}" data-pose="${i}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${plantInner(POSE[i])}</svg>`;
+
+/* ---------- date ---------- */
+const DAYS=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const MONTHS=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const say=d=>`${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12);
+const real=()=>plus(new Date(),0);                         /* la data vera del telefono */
+const STORY=new Date(2026,9,15,12);                        /* viste 1, 2 e 4: giovedì 15 ottobre, come in «Vaso App» */
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const gap=(a,b)=>Math.round((b-a)/864e5);
+const ago=n=>n===0?'oggi':n===1?'ieri':`${n} giorni fa`;
+const ahead=n=>n===1?'domani':`fra ${n} giorni`;
+
+/* ---------- V3: la memoria ----------
+   last = giorno vero dell'ultima annaffiatura; extra = giorni aggiunti con «Passa un giorno». */
+let canSave=true, mem=null;
+function loadMem(){
+  let m=mem;
+  try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&/^\d{4}-\d\d-\d\d$/.test(r.last))m={last:r.last,extra:Math.max(0,Math.floor(Number(r.extra)||0))}}catch(e){canSave=false}
+  mem=m||{last:iso(plus(real(),-3)),extra:0,first:true};   /* prima volta: ha sete, come nella storia di Marta */
+}
+function saveMem(){delete mem.first;try{localStorage.setItem(KEY,JSON.stringify(mem));canSave=true}catch(e){canSave=false}}
+function clearMem(){mem=null;try{localStorage.removeItem(KEY)}catch(e){canSave=false}loadMem()}
+function memDays(){const [y,m,d]=mem.last.split('-').map(Number);return Math.max(0,gap(new Date(y,m-1,d,12),plus(real(),mem.extra)))}
+
+/* ---------- stato ---------- */
+const mq=matchMedia('(prefers-reduced-motion: reduce)');
+const S={view:1,variant:'A',slow:false,calm:mq.matches,show:false,got:0,lost:0};
+let A;                                                     /* lo stato dentro il telefono */
+function start(){
+  const P=(n,a,every,photos)=>({n,ago:a,every,photos,done:false});
+  A={scr:S.view===2||S.view===4?'piante':'scheda',k:0,scroll:0,
+    plants:S.view===4?[P('Basilico',3,3,4),P('Monstera',6,6,2),P('Ficus',3,3,3),P('Rosmarino',5,5,1)]
+                     :[P('Basilico',3,3,4),P('Monstera',1,6,2),P('Ficus',2,3,3),P('Rosmarino',0,5,1)]};
+  S.got=S.lost=0;
+  if(S.view===3){loadMem();A.plants[0].ago=memDays()}
+}
+const today=()=>S.view===3?plus(real(),mem.extra):STORY;
+const thirsty=p=>p.ago>=p.every;
+
+/* ---------- motore: un solo elenco di animazioni in corso ----------
+   Lo stato e la pagina finale sono già pronti al tocco: il movimento ci passa solo sopra,
+   quindi non serve mai aspettare. Solo V4 mette apposta un foglio che ferma i tocchi. */
+const $=s=>document.querySelector(s);
+const screen_=$('#screen');
+let run=null;
+function begin(){stop();run={list:[],end:[]}}
+function anim(el,frames,dur,o={}){
+  const a=el.animate(frames,{duration:dur,delay:o.delay||0,easing:o.easing||EASE,fill:'both'});
+  a.playbackRate=S.slow?SLOW:1;
+  run.list.push(a);return a;
+}
+const fade=(el,from,to,dur,delay)=>anim(el,[{opacity:from},{opacity:to}],dur,{delay,easing:'linear'});
+function commit(){
+  const r=run;
+  Promise.all(r.list.map(a=>a.finished)).then(()=>{if(run===r)stop()}).catch(()=>{});
+}
+function stop(){
+  const r=run;if(!r)return;run=null;
+  r.end.forEach(f=>f());
+  r.list.forEach(a=>a.cancel());
+}
+const isBusy=()=>!!run;
+
+/* ---------- schermate ---------- */
+function linesHtml(p){
+  const second=thirsty(p)?`<p class="t-corpo"><span class="thirst">${I.drop}<span>Ha sete oggi</span></span></p>`
+    :`<p class="t-corpo c-sec">Prossima annaffiatura ${ahead(p.every-p.ago)}</p>`;
+  return `<p class="t-corpo">${p.ago===0?'oggi, ':''}${say(plus(today(),-p.ago))}</p>${second}`;
+}
+const stripHtml=`<div class="strip t-corpo" data-strip>${I.check}<span>Annaffiatura segnata</span></div>`;
+function pageHtml(){
+  if(A.scr==='piante'){
+    const n=A.plants.filter(thirsty).length;
+    const hi=n===0?'oggi nessuna pianta ha sete.':n===1?'oggi una pianta ha sete.':`oggi ${n} piante hanno sete.`;
+    return `<div class="top"><h1 class="t-titolo" tabindex="-1">Le mie piante</h1></div>
+    <div class="body"><p class="greet t-corpo">Ciao Marta, ${hi}</p>
+      ${A.plants.map((p,k)=>`<button class="pc" data-f="open" data-k="${k}"><span class="thumb">${photo(k)}</span><span class="txt"><span class="t-sotto">${p.n}</span>${thirsty(p)?`<span class="thirst t-corpo">${I.drop}<span>Ha sete oggi</span></span>`:''}<span class="t-nota c-sec">Annaffiata ${ago(p.ago)}</span></span></button>`).join('')}
+      <button class="c-btn act t-corpo" data-f="other">Aggiungi una pianta</button></div>`;
+  }
+  const p=A.plants[A.k], v3=S.view===3&&A.k===0;
+  return `<div class="top"><button class="icon-btn" data-f="back" aria-label="Indietro, a Le mie piante">${I.back}</button></div>
+  <div class="body">
+    <div class="hero" role="img" aria-label="Foto: ${p.n}">${photo(A.k)}</div>
+    <h1 class="t-titolo" tabindex="-1">${p.n}</h1>
+    <div class="box"><div class="box-t"><p class="t-nota c-sec">Ultima annaffiatura:</p><div class="lines"><div>${linesHtml(p)}</div></div></div>${v3?plantSvg(poseOf(p.ago)):''}</div>
+    <button class="c-btn act t-corpo" data-f="water" aria-disabled="${p.ago===0}">Segna annaffiatura</button>
+    ${p.done?stripHtml:`<div class="diary" data-diary><div class="diary-h"><h2 class="t-sotto">Diario</h2><span class="t-nota c-sec">${p.photos} foto</span></div><div class="photos">${`<div>${photo(A.k)}</div>`.repeat(Math.min(3,p.photos))}</div></div>`}
+    <button class="del t-corpo" data-f="other" data-move>Elimina pianta</button>
+    ${v3?`<button class="pass t-nota" data-f="day" data-move>Passa un giorno (prova)</button>`:''}
+  </div>`;
+}
+function newPage(){const s=document.createElement('section');s.className='page';s.dataset.page=A.scr;s.innerHTML=pageHtml();return s}
+function draw(){
+  stop();screen_.classList.toggle('v3',S.view===3);
+  const tabs=[['leaf','Piante'],['bell','Promemoria'],['book','Impara'],['user','Profilo']];
+  screen_.innerHTML=`<div class="status" aria-hidden="true"><span>9:41</span><span>●●● 82%</span></div><div class="pages"></div>
+    <nav class="tabbar" aria-label="Barra in basso">${tabs.map(([i,l],n)=>`<button class="tab" data-f="${n?'other':'home'}" ${n?'':'aria-current="page"'}><span class="ic">${I[i]}</span><span class="t-nota">${l}</span></button>`).join('')}</nav>`;
+  $('.pages').append(newPage());
+  panel();
+}
+const page=()=>$('.page:not(.gone)');
+function tell(t){const l=$('#live');l.textContent='';setTimeout(()=>{l.textContent=t},30)}
+
+/* ---------- «Segna annaffiatura» (V1, V3, V4) ---------- */
+function water(){
+  const p=A.plants[A.k];
+  if(p.ago===0)return;
+  stop();
+  const pg=page(),body=pg.querySelector('.body'),btn=pg.querySelector('[data-f="water"]');
+  const lines=pg.querySelector('.lines'),old=lines.firstElementChild;
+  const svg=pg.querySelector('.plant'),from=POSE[poseOf(p.ago)];
+  const diary=pg.querySelector('[data-diary]');
+  const move=[...pg.querySelectorAll('[data-move]')],before=move.map(e=>e.offsetTop);
+
+  /* 1. lo stato cambia subito, e la pagina è già quella finale */
+  p.ago=0;p.done=true;
+  if(svg){mem={last:iso(real()),extra:0};saveMem()}        /* V3: il giorno vero, ricordato */
+  const now=document.createElement('div');now.innerHTML=linesHtml(p);lines.append(now);
+  btn.setAttribute('aria-disabled','true');
+  let strip=pg.querySelector('[data-strip]');
+  if(diary){
+    Object.assign(diary.style,{top:diary.offsetTop+'px',left:diary.offsetLeft+'px',width:diary.offsetWidth+'px'});
+    btn.insertAdjacentHTML('afterend',stripHtml);strip=btn.nextElementSibling;
+    diary.classList.add('ghost');diary.setAttribute('aria-hidden','true');
+  }
+  if(svg){svg.dataset.pose=0;svg.setAttribute('aria-label',POSE_NAME[0])}
+  tell(`Annaffiatura segnata. Prossima annaffiatura ${ahead(p.every)}.`);
+
+  /* 2. il movimento ci passa sopra */
+  begin();
+  run.end.push(()=>{old.remove();if(diary)diary.remove();if(svg)svg.innerHTML=plantInner(POSE[0])});
+  const how=S.view===4?'party':S.view===1?S.variant:'A';
+  if(S.calm){
+    old.style.visibility='hidden';if(diary)diary.style.visibility='hidden';
+    fade(now,0,1,T.calm);fade(strip,0,1,T.calm);
+    if(svg)svg.innerHTML=plantInner(POSE[0]);
+  }else if(how==='A'){
+    const {press,change,rise}=T.v1a,o={delay:press};
+    anim(btn,[{transform:'scale(1)'},{transform:'scale(.97)'},{transform:'scale(1)'}],press);
+    fade(btn,1,.4,change,press);
+    fade(old,1,0,change,press);fade(now,0,1,change,press);
+    if(diary)fade(diary,1,0,change,press);
+    fade(strip,0,1,change,press);
+    anim(strip,[{transform:`translateY(${rise}px)`},{transform:'none'}],change,o);
+    move.forEach((e,i)=>anim(e,[{transform:`translateY(${before[i]-e.offsetTop}px)`},{transform:'none'}],change,o));
+    if(svg)movePlant(svg,from,POSE[0],T.v3.wait);
+  }else{
+    old.style.visibility='hidden';if(diary)diary.style.visibility='hidden';
+    if(how==='B')bounce(strip);
+    else party(btn);
+  }
+  commit();panel();
+}
+/* V1 · B: la striscia entra dal bordo basso dello schermo, supera di 8 px il suo posto e torna */
+function bounce(strip){
+  const r=rel(strip),c=strip.cloneNode(true),{all,over,peak}=T.v1b;
+  c.classList.add('over');c.setAttribute('aria-hidden','true');c.removeAttribute('data-strip');
+  Object.assign(c.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});
+  screen_.append(c);strip.style.visibility='hidden';
+  run.end.push(()=>{c.remove();strip.style.visibility=''});
+  anim(c,[{transform:`translateY(${screen_.clientHeight-r.top}px)`,easing:'ease-out'},
+          {transform:`translateY(${-over}px)`,offset:peak,easing:'ease-in-out'},
+          {transform:'translateY(0)'}],all,{easing:'linear'});
+}
+/* V4, il caso sbagliato: coriandoli per 2,5 secondi; finché cadono nessun tocco arriva all'app */
+function party(btn){
+  const box=document.createElement('div'),H=screen_.clientHeight,W=screen_.clientWidth;
+  const col=['#E05A4F','#F2B632','#1D6AAE','#4C9A5E','#8E5BC0','#EE8A3C'];
+  const had=document.activeElement===btn,locked=[$('.pages'),$('.tabbar')];
+  box.className='party';box.setAttribute('aria-hidden','true');screen_.append(box);
+  locked.forEach(e=>e.inert=true);
+  run.end.push(()=>{box.remove();locked.forEach(e=>e.inert=false);if(had)btn.focus({preventScroll:true})});
+  for(let i=0;i<110;i++){
+    const e=document.createElement('i'),w=6+Math.random()*7,d=1100+Math.random()*300;
+    Object.assign(e.style,{left:Math.random()*W+'px',width:w+'px',height:w*(i%3?1.7:1)+'px',background:col[i%6],borderRadius:i%3?'1px':'50%'});
+    box.append(e);
+    const x=Math.random()*80-40,s=Math.random()*720-360;
+    anim(e,[{transform:'translate(0,-24px) rotate(0deg)'},{transform:`translate(${x}px,${H+24}px) rotate(${s}deg)`}],d,{delay:i/110*(T.v4.all-d),easing:'cubic-bezier(.3,.3,.7,.8)'});
+  }
+  anim(box,[{opacity:1},{opacity:1}],T.v4.all);            /* dura 2,5 s esatti, e con lei il blocco */
+}
+/* V3: da una posa all'altra in 400 ms. Un'animazione vuota fa da orologio, così anche L la rallenta */
+function movePlant(svg,a,b,delay){
+  const clock=anim(svg,[{opacity:1},{opacity:1}],T.v3.plant,{delay}),mine=run;
+  (function tick(){
+    if(run!==mine)return;
+    const t=clock.effect.getComputedTiming().progress||0,q={};
+    for(const k in a)q[k]=a[k]+(b[k]-a[k])*t;
+    svg.innerHTML=plantInner(q);requestAnimationFrame(tick);
+  })();
+}
+
+/* ---------- «Passa un giorno» (V3) ---------- */
+function passDay(){
+  if(S.view!==3)return;
+  const was=poseOf(A.plants[0].ago);
+  stop();
+  mem.extra++;saveMem();
+  const p=A.plants[0];p.ago=memDays();p.done=false;
+  const pos=page().querySelector('.body').scrollTop,foc=document.activeElement&&document.activeElement.dataset.f==='day';
+  draw();
+  const pg=page();pg.querySelector('.body').scrollTop=pos;
+  if(foc)pg.querySelector('[data-f="day"]').focus({preventScroll:true});
+  const svg=pg.querySelector('.plant'),to=poseOf(p.ago);
+  if(svg&&to!==was&&!S.calm){begin();run.end.push(()=>{svg.innerHTML=plantInner(POSE[to])});movePlant(svg,POSE[was],POSE[to],0);commit()}
+  tell(thirsty(p)?'Il basilico ha sete oggi.':`Prossima annaffiatura ${ahead(p.every-p.ago)}.`);
+}
+
+/* ---------- cambio di schermata (V2) ---------- */
+function rel(el){const a=el.getBoundingClientRect(),b=screen_.getBoundingClientRect();return {left:a.left-b.left,top:a.top-b.top,width:a.width,height:a.height}}
+function go(scr,k){
+  if(scr===A.scr)return;
+  const fly=$('.fly'),mid=fly&&rel(fly);                   /* tocco a metà volo: si riparte da dov'è la foto */
+  stop();
+  const old=page(),fwd=scr==='scheda';
+  if(fwd)A.scroll=old.querySelector('.body').scrollTop;else A.plants.forEach(p=>p.done=false);
+  const key=document.activeElement&&document.activeElement.matches(':focus-visible');
+  A.scr=scr;if(fwd)A.k=k;
+  const neu=newPage();
+  old.classList.add('gone');old.inert=true;
+  if(!fwd&&S.variant==='B')old.before(neu);else old.after(neu);
+  if(!fwd)neu.querySelector('.body').scrollTop=A.scroll;
+  (fwd?neu.querySelector('h1'):neu.querySelector(`[data-k="${A.k}"]`)).focus({preventScroll:true,focusVisible:!!key});
+  if(S.view!==2){old.remove();panel();return}              /* le altre viste guardano un'altra cosa: qui nessun movimento */
+  begin();run.end.push(()=>old.remove());
+  const {all,half}=T.v2;
+  if(S.calm){fade(old,1,0,T.calm);fade(neu,0,1,T.calm)}
+  else if(S.variant==='A'){
+    /* la foto esce dalla card e cresce; al ritorno, la strada al contrario */
+    const thumb=(fwd?old:neu).querySelector(`[data-k="${A.k}"] .thumb`),hero=(fwd?neu:old).querySelector('.hero');
+    const f=document.createElement('div');f.className='fly';f.innerHTML=photo(A.k);
+    const a=mid||rel(fwd?thumb:hero),b=rel(fwd?hero:thumb);
+    const px=(r,c)=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:c+'px'});
+    $('.pages').after(f);thumb.style.visibility=hero.style.visibility='hidden';
+    run.end.push(()=>{f.remove();thumb.style.visibility=hero.style.visibility=''});
+    anim(f,[px(a,fwd?14:16),px(b,fwd?16:14)],all);
+    fade(old,1,0,half);fade(neu,0,1,half,half);
+  }else{
+    const over=fwd?neu:old,under=fwd?old:neu,X=['translateX(100%)','translateX(0)'],Y=['translateX(0)','translateX(-30%)'];
+    if(!fwd){X.reverse();Y.reverse()}
+    over.classList.add('slide');run.end.push(()=>over.classList.remove('slide'));
+    anim(over,X.map(t=>({transform:t})),all);
+    anim(under,Y.map(t=>({transform:t})),all);
+  }
+  commit();panel();
+}
+
+/* ---------- tocchi dentro il telefono ---------- */
+let msgTimer;
+function other(){
+  clearTimeout(msgTimer);let m=$('.msg');
+  if(!m){m=document.createElement('div');m.className='msg t-corpo';screen_.append(m)}
+  m.textContent='Nell\'esempio questo comando non si apre';tell(m.textContent);
+  msgTimer=setTimeout(()=>m.remove(),1800);
+}
+screen_.addEventListener('pointerdown',()=>{if(isBusy()){if($('.party'))S.lost++;else S.got++;count()}},true);
+screen_.addEventListener('click',e=>{
+  const b=e.target.closest('[data-f]');if(!b||e.target.closest('.party'))return;
+  ({open:()=>go('scheda',Number(b.dataset.k)),back:()=>go('piante'),home:()=>go('piante'),water,day:passDay,other})[b.dataset.f]();
+});
+
+/* ---------- pannello ---------- */
+const VIEWS={1:'Conferma',2:'Dalla card alla scheda',3:'La pianta che cambia',4:'Il caso sbagliato'};
+const VAR={1:{A:'Dal bottone al riquadro',B:'La striscia che rimbalza'},2:{A:'La foto cresce',B:'Scivola da destra'}};
+const NOTE={
+  '1A':{what:'Bottone, testo del riquadro, Diario, striscia, «Elimina pianta»',ms:300,extra:'il bottone nei primi 100'},
+  '1B':{what:'La striscia',ms:600},
+  '2A':{what:'La foto della pianta; il resto sfuma',ms:300},
+  '2B':{what:'Le due schermate, di lato',ms:300},
+  '3':{what:'La pianta disegnata, nel riquadro',ms:400,extra:'dopo la conferma'},
+  '4':{what:'Coriandoli su tutto lo schermo',ms:2500}
+};
+const ASK={1:'Quale delle due tenete, e con quale criterio?',2:'Quale delle due tenete, e con quale criterio?',3:'Rende più vera la promessa, o starebbe bene in qualunque app?',4:'Annaffiate tutte e quattro le piante. Se la togliete, cosa perde Marta?'};
+const WHY={
+  1:'<strong>Scelta: A.</strong> Vince la variante che lega il tocco a ciò che è cambiato. In A si muovono bottone e riquadro, cioè causa ed effetto. In B il dato cambia senza farsi notare, e 600 ms si sentono.',
+  2:'<strong>Scelta: A.</strong> Vince la variante che dice da dove viene la schermata. Durano uguale: non decide la durata. A dice «questa è quella pianta»; B dice solo «avanti», e non è sbagliata.',
+  3:'<strong>Utile.</strong> Ricorda la sete senza ansia: la parola resta accanto al disegno e la pianta non muore mai. La data è quella vera e l\'ultima annaffiatura resta in memoria.',
+  4:'<strong>È rumore.</strong> Se la togliete, Marta non perde niente. Dura più della soglia di attesa, ferma il dito e si ripete quattro volte.'
+};
+const sec=ms=>ms>=1000?String(ms/1000).replace('.',',')+' s':ms+' ms';
+function panel(){
+  /* il fuoco della tastiera non si perde quando il pannello si ridisegna */
+  const f=document.activeElement,id=f&&f.dataset&&f.dataset.p;
+  const ab=S.view<3;
+  $('#views').innerHTML=Object.entries(VIEWS).map(([k,x])=>`<button data-p="v${k}" aria-pressed="${S.view==k}"><span><kbd>${k}</kbd>${x}</span></button>`).join('');
+  $('#variants').parentElement.hidden=!ab;
+  $('#variants').innerHTML=ab?['A','B'].map(k=>`<button data-p="${k}" aria-pressed="${S.variant===k}">${k} · ${VAR[S.view][k]}${S.show&&k==='A'?'<span class="picked">scelta</span>':''}</button>`).join(''):'';
+  const sw=(p,on,k,t)=>`<button class="switch" role="switch" data-p="${p}" aria-checked="${on}"><span class="knob" aria-hidden="true"></span><span><kbd>${k}</kbd>${t}</span></button>`;
+  $('#commands').innerHTML=`<button class="plain" data-p="R"><kbd>R</kbd>Ricomincia</button>`+(S.view===3?`<button class="plain" data-p="G"><kbd>G</kbd>Passa un giorno</button>`:'')+sw('L',S.slow,'L','Rallenta al 25%')+sw('M',S.calm,'M','Meno movimento');
+  const c=$('#calm');c.hidden=!S.calm;
+  const t=S.calm?(mq.matches?'Questo dispositivo chiede meno movimento: niente si sposta, resta il cambio scritto.':'Come su un telefono che chiede meno movimento: niente si sposta, resta il cambio scritto.')+(mq.matches?' Per vedere le animazioni spegnete «Meno movimento».':''):'';
+  if(c.textContent!==t)c.textContent=t;
+  const n=NOTE[S.view+(ab?S.variant:'')];
+  const dur=S.calm?(S.view===4||S.view===3?'nessuna':'solo una dissolvenza, '+T.calm+' ms'):sec(n.ms)+(n.extra?', '+n.extra:'')+(S.slow?` · ora al 25%: ${sec(n.ms*4)}`:'');
+  const rows=[['Cosa si muove',S.calm?'Niente':n.what],['Durata',dur]];
+  if(S.view===3){const d=A.plants[0].ago;rows.push(['Giorni senza acqua',`<span id="days">${d}</span>${mem.extra?` (${mem.extra} di prova)`:''}`],['Memoria',canSave?(mem.first?'vuota: è la prima volta':'salvata in questo browser'):'non disponibile: dura finché la pagina è aperta'])}
+  if(S.view===4)rows.push(['Annaffiate',`${A.plants.filter(p=>p.ago===0).length} di 4`]);
+  rows.push(['Tocchi nel frattempo','<span id="count"></span>']);
+  $('#card').innerHTML=`<h2>${ab?S.variant+' · '+VAR[S.view][S.variant]:VIEWS[S.view]}</h2><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+    <p class="ask">${ASK[S.view]}</p><button class="plain" data-p="S" aria-expanded="${S.show}"><kbd>S</kbd>${S.show?'Nascondi':'Mostra'} ${ab?'la scelta':'la risposta'}</button>${S.show?`<p class="why">${WHY[S.view]}</p>`:''}`;
+  count();
+  if(id){const b=document.querySelector(`[data-p="${id}"]`);if(b)b.focus({preventScroll:true})}
+}
+function count(){const c=$('#count');if(c)c.textContent=S.got+S.lost?`${S.got} arrivati, ${S.lost} persi`:'ancora nessuno'}
+
+/* ---------- comandi ---------- */
+function setView(v){S.view=v;S.variant='A';S.show=false;try{history.replaceState(null,'','#'+v)}catch(e){}start();draw()}
+function setVariant(k){if(S.view>2)return;S.variant=k;start();draw()}
+function cmd(k){
+  if(/^[1-4]$/.test(k))setView(Number(k));
+  else if(k==='A'||k==='B')setVariant(k);
+  else if(k==='R'){if(S.view===3)clearMem();start();draw()}
+  else if(k==='L'){S.slow=!S.slow;if(run)run.list.forEach(a=>{a.playbackRate=S.slow?SLOW:1});panel()}
+  else if(k==='M'){S.calm=!S.calm;stop();panel()}
+  else if(k==='G')passDay();
+  else if(k==='S'){S.show=!S.show;panel()}
+}
+$('.stage').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)cmd(b.dataset.p.replace('v',''))});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;cmd(e.key.toUpperCase())});
+mq.addEventListener('change',()=>{S.calm=mq.matches;stop();panel()});
+/* V3: se la pagina resta aperta fino a domani, al ritorno i giorni si ricontano */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.view===3&&!run&&A.plants[0].ago!==memDays()){start();draw()}});
+addEventListener('hashchange',()=>{const v=Number(location.hash.slice(1));if(VIEWS[v]&&v!==S.view)setView(v)});
+setView(VIEWS[Number(location.hash.slice(1))]?Number(location.hash.slice(1)):1);
+</script>
+</body>
+</html>
